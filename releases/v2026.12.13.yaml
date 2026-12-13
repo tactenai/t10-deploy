@@ -1,0 +1,25 @@
+# The images of quickstart v2026.12.13: v2026.12.11.4 with phase A of the
+# workspace change unify-service-plumbing (t10-modkit v0.15.0): shared service
+# tokens, feed readers, the event emitter, module manifests and telemetry setup
+# in eleven services. Nothing on the wire changes. Each is pinned by the commit it
+# was built from (sha- tags) or, for third-party images, by digest. Both targets
+# take every image from here; docs/releases.md says how to move a pin.
+release: v2026.12.13
+images:
+  postgres: postgres:17-alpine@sha256:69bacad2d537e24ac7f3e54cf875c3f0c2e8a985a40db3f63d27ab777748cd67
+  livekit-server: livekit/livekit-server:v1.14.0@sha256:b0d5e14b41154c43a4b0128f58f82be2aa2ed1eaddbc4bb9aec2913b4fc23df2
+  auth-server: ghcr.io/xiant10/auth-server:sha-463b332
+  t10-collab: ghcr.io/xiant10/t10-collab:sha-34b0d36
+  agent-pi: ghcr.io/xiant10/agent-pi:sha-071321b
+  workbench: ghcr.io/xiant10/workbench:sha-0918636
+  t10-agent-control: ghcr.io/xiant10/t10-agent-control:sha-2b42c20
+  ai-gateway: ghcr.io/xiant10/ai-gateway:sha-1d46524
+  t10-automations: ghcr.io/xiant10/t10-automations:sha-6b8ec11
+  t10-memory: ghcr.io/xiant10/t10-memory:sha-bf927ff
+  t10-knowledge: ghcr.io/xiant10/t10-knowledge:sha-7f134e7
+  t10-sandbox: ghcr.io/xiant10/t10-sandbox:sha-ba039ee
+  t10-sandbox-runtime: ghcr.io/xiant10/t10-sandbox-runtime:sha-b61c549
+  t10-agents: ghcr.io/xiant10/t10-agents:sha-2a7c74d
+  agent-ti: ghcr.io/xiant10/agent-ti:sha-edee548
+  t10-livekit-agent: ghcr.io/xiant10/t10-livekit-agent:sha-4693d3d
+  t10-console: ghcr.io/xiant10/t10-console:sha-1bff397
