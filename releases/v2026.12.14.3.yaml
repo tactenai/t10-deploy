@@ -1,0 +1,25 @@
+# The images of quickstart v2026.12.14.3: v2026.12.14.2 moved to the tactenai
+# organization. Each image is the same code, rebuilt from the commit that moved
+# its repository and published to ghcr.io/tactenai; earlier releases keep
+# pinning ghcr.io/xiant10, where their images stay. Each is pinned by the
+# commit it was built from (sha- tags) or, for third-party images, by digest.
+# Both targets take every image from here; docs/releases.md says how to move a pin.
+release: v2026.12.14.3
+images:
+  postgres: postgres:17-alpine@sha256:69bacad2d537e24ac7f3e54cf875c3f0c2e8a985a40db3f63d27ab777748cd67
+  livekit-server: livekit/livekit-server:v1.14.0@sha256:b0d5e14b41154c43a4b0128f58f82be2aa2ed1eaddbc4bb9aec2913b4fc23df2
+  auth-server: ghcr.io/tactenai/auth-server:sha-589f3e2
+  t10-collab: ghcr.io/tactenai/t10-collab:sha-ff197e2
+  agent-pi: ghcr.io/tactenai/agent-pi:sha-f0fd286
+  workbench: ghcr.io/tactenai/workbench:sha-3489d44
+  t10-agent-control: ghcr.io/tactenai/t10-agent-control:sha-33dc6bf
+  ai-gateway: ghcr.io/tactenai/ai-gateway:sha-f5539b9
+  t10-automations: ghcr.io/tactenai/t10-automations:sha-d75a7ae
+  t10-memory: ghcr.io/tactenai/t10-memory:sha-139c933
+  t10-knowledge: ghcr.io/tactenai/t10-knowledge:sha-eec1f18
+  t10-sandbox: ghcr.io/tactenai/t10-sandbox:sha-62dd9cb
+  t10-sandbox-runtime: ghcr.io/tactenai/t10-sandbox-runtime:sha-62dd9cb
+  t10-agents: ghcr.io/tactenai/t10-agents:sha-0170422
+  agent-ti: ghcr.io/tactenai/agent-ti:sha-dbb3eec
+  t10-livekit-agent: ghcr.io/tactenai/t10-livekit-agent:sha-643d941
+  t10-console: ghcr.io/tactenai/t10-console:sha-82dac02
