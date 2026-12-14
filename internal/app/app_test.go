@@ -638,6 +638,15 @@ func TestQdrantLink(t *testing.T) {
 	}
 }
 
+// Knowledge calls {MODEL_GATEWAY_URL}/chat/completions for AI search terms, so
+// the setting is the gateway's /v1, as its config says.
+func TestKnowledgeModelGatewayIsV1(t *testing.T) {
+	_, w := render(t, mkPlan(t, modules("  gateway: on\n  knowledge: on\n")))
+	if got := env(t, w, "t10-knowledge")["MODEL_GATEWAY_URL"]; got != "http://ai-gateway-llm:18080/v1" {
+		t.Fatalf("MODEL_GATEWAY_URL = %q, want ai-gateway-llm's /v1", got)
+	}
+}
+
 // --- deploy/compose ---
 
 func TestLocalRendersAreIdentical(t *testing.T) {

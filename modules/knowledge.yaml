@@ -66,7 +66,7 @@ links:
     env:
       # AI search terms, and gateway embeddings, with knowledge's own service token.
       t10-knowledge:
-        MODEL_GATEWAY_URL: "{url:ai-gateway-llm}"
+        MODEL_GATEWAY_URL: "{url:ai-gateway-llm}/v1"
     note: Knowledge has no AI search terms without the gateway.
   - with: [control]
     env:
