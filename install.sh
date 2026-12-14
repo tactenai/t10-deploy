@@ -21,7 +21,7 @@ while [ $# -gt 0 ]; do
 	esac
 done
 
-repo=xiant10/t10-deploy
+repo=tactenai/t10-deploy
 if [ -z "$version" ]; then
 	version=$(curl -fsSL "https://api.github.com/repos/$repo/releases/latest" | sed -n 's/.*"tag_name": *"\([^"]*\)".*/\1/p' | head -1)
 	[ -n "$version" ] || { echo "install.sh: couldn't find the latest release; pass --version" >&2; exit 1; }

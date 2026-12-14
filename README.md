@@ -23,10 +23,10 @@ t10-deploy up        # renders .t10/compose.yml (or .t10/k8s/) and starts it
 Install the binary, with no Go and no source:
 
 ```sh
-curl -fsSL https://github.com/xiant10/t10-deploy/releases/latest/download/install.sh | sh
+curl -fsSL https://github.com/tactenai/t10-deploy/releases/latest/download/install.sh | sh
 ```
 
-or run the image, `ghcr.io/xiant10/t10-deploy`, which is the same binary. [t10-quickstart](https://github.com/xiant10/t10-quickstart)'s `./t10` finds the version it pins and runs it. [docs/commands.md](docs/commands.md) lists every command, including `upgrade`, `down`, `status` and `logs`. From a checkout you can also run `go run ./cmd/t10-deploy plan -f t10.yaml`.
+or run the image, `ghcr.io/tactenai/t10-deploy`, which is the same binary. [t10-quickstart](https://github.com/tactenai/t10-quickstart)'s `./t10` finds the version it pins and runs it. [docs/commands.md](docs/commands.md) lists every command, including `upgrade`, `down`, `status` and `logs`. From a checkout you can also run `go run ./cmd/t10-deploy plan -f t10.yaml`.
 
 ## What you choose
 

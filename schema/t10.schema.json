@@ -1,5 +1,5 @@
 {
-  "$id": "https://github.com/xiant10/t10-deploy/schema/t10.schema.json",
+  "$id": "https://github.com/tactenai/t10-deploy/schema/t10.schema.json",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
   "description": "What a t10 deployment runs. Checked by t10-deploy; this schema is for editors.",

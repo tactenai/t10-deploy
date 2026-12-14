@@ -1,5 +1,5 @@
 {
-  "$id": "https://github.com/xiant10/t10-deploy/schema/module.schema.json",
+  "$id": "https://github.com/tactenai/t10-deploy/schema/module.schema.json",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
   "properties": {

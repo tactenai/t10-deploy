@@ -13,7 +13,7 @@ A release, `releases/<tag>.yaml`, names every image a deployment can run, each b
 ```yaml
 release: v2026.12.10.3
 images:
-  workbench: ghcr.io/xiant10/workbench:sha-07fe21f
+  workbench: ghcr.io/tactenai/workbench:sha-07fe21f
   postgres: postgres:17-alpine@sha256:69bacad2…
 ```
 
@@ -32,7 +32,7 @@ A release is data. `release: <tag>` in a `t10.yaml` is looked for in this order:
 
 1. **Built in.** Each tool build embeds the releases that existed when it was built, so it works offline for those.
 2. **The cache**, `~/.t10/cache`, where an earlier fetch left it. A cached file is checked against its digest every time it's read.
-3. **Fetched** from `https://github.com/xiant10/t10-deploy/releases/download/<tag>/<tag>.yaml`, checked against `<tag>.yaml.sha256` beside it, then cached. `T10_RELEASES_URL` replaces the base address, for a mirror.
+3. **Fetched** from `https://github.com/tactenai/t10-deploy/releases/download/<tag>/<tag>.yaml`, checked against `<tag>.yaml.sha256` beside it, then cached. `T10_RELEASES_URL` replaces the base address, for a mirror.
 
 If none works, `plan` says which release is missing and that the network can't be reached, and writes nothing. A file that doesn't match its checksum is never used or cached. `plan` prints which of the three supplied the release.
 

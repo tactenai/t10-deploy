@@ -99,7 +99,7 @@ func Config(cat *catalog.Catalog) obj {
 	}
 	return obj{
 		"$schema":              "https://json-schema.org/draft/2020-12/schema",
-		"$id":                  "https://github.com/xiant10/t10-deploy/schema/t10.schema.json",
+		"$id":                  "https://github.com/tactenai/t10-deploy/schema/t10.schema.json",
 		"title":                "t10.yaml",
 		"description":          "What a t10 deployment runs. Checked by t10-deploy; this schema is for editors.",
 		"type":                 "object",
@@ -144,7 +144,7 @@ func Module() obj {
 	}
 	return obj{
 		"$schema":              "https://json-schema.org/draft/2020-12/schema",
-		"$id":                  "https://github.com/xiant10/t10-deploy/schema/module.schema.json",
+		"$id":                  "https://github.com/tactenai/t10-deploy/schema/module.schema.json",
 		"title":                "A t10 module file",
 		"type":                 "object",
 		"properties":           props,

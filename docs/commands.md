@@ -9,10 +9,10 @@ summary: Every t10-deploy command - install, init, doctor, plan, render, up, upg
 # Commands
 
 ```sh
-curl -fsSL https://github.com/xiant10/t10-deploy/releases/latest/download/install.sh | sh
+curl -fsSL https://github.com/tactenai/t10-deploy/releases/latest/download/install.sh | sh
 ```
 
-installs the binary for this machine into `~/.local/bin`, after checking it against the release's `checksums.txt` (`--version vX.Y.Z` picks one, `--dir` another folder). Nothing else is needed but Docker for Compose, or `kubectl` and a cluster. The image `ghcr.io/xiant10/t10-deploy` runs the same binary.
+installs the binary for this machine into `~/.local/bin`, after checking it against the release's `checksums.txt` (`--version vX.Y.Z` picks one, `--dir` another folder). Nothing else is needed but Docker for Compose, or `kubectl` and a cluster. The image `ghcr.io/tactenai/t10-deploy` runs the same binary.
 
 Every command reads `t10.yaml` in the current folder; `-f FILE` names another.
 
@@ -38,7 +38,7 @@ Every command reads `t10.yaml` in the current folder; `-f FILE` names another.
 Point an editor at the schema to complete and check `t10.yaml`. With the YAML language server, put this first in the file:
 
 ```yaml
-# yaml-language-server: $schema=https://github.com/xiant10/t10-deploy/releases/latest/download/t10.schema.json
+# yaml-language-server: $schema=https://github.com/tactenai/t10-deploy/releases/latest/download/t10.schema.json
 ```
 
 The schema checks keys and values the tool checks while reading a file. Whether the modules you turn on fit together is for `plan`.

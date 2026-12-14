@@ -132,7 +132,7 @@ func tagNumbers(tag string) []int {
 }
 
 // DefaultURL is where data releases are published, one GitHub release per tag.
-const DefaultURL = "https://github.com/xiant10/t10-deploy/releases/download"
+const DefaultURL = "https://github.com/tactenai/t10-deploy/releases/download"
 
 // Resolve finds a release: embedded in the tool, else in the cache, else
 // fetched from baseURL/<name>/<name>.yaml and checked against the .sha256 beside
