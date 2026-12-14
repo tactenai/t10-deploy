@@ -48,6 +48,9 @@ services:
       AGENT_URL: "{router}/agent"
       # How each firing about a collab item ended goes back to collab.
       RUN_RESULTS: "collab={url:t10-collab}"
+      # The modules whose service tokens may post events, each about its own items.
+      EVENT_SOURCES: "{list:event_sources}"
+      AUDIT_READERS: "{list:audit_readers}"
     compose:
       restart: unless-stopped
       environment:

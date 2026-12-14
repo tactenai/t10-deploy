@@ -31,15 +31,17 @@ services:
   ai-gateway-tools:
     image: ai-gateway
     port: 18095
-    required_env: [AUTH_ISSUER, AI_GATEWAY_TOOLS_CLIENT_SECRET, TOOL_SERVERS]
+    required_env: [AUTH_ISSUER, AUTH_CLIENT_SECRET, TOOL_SERVERS]
     kubernetes: {kind: StatefulSet}
     env:
       TOOL_SERVERS: "{list:tool_servers}"
       TOOL_MODULE_SERVERS: "{list:tool_module_servers}"
       AUTH_ISSUER: "{issuer:auth-server}"
       AUTH_URL: "{url:auth-server}"
-      AI_GATEWAY_TOOLS_CLIENT_SECRET: "{secret:ai_gateway_tools}"
-      AUDIT_CONSOLE_KEY: "{secret:audit}"
+      AUTH_CLIENT_SECRET: "{secret:ai_gateway_tools}"
+      # The tool audit holds no content, so both lists read the same.
+      AUDIT_READERS: "{list:audit_readers}"
+      AUDIT_CONTENT_READERS: "{list:audit_content_readers}"
     compose:
       restart: unless-stopped
       command: ["-config", "/app/config.tools.yaml"]

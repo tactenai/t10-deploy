@@ -12,19 +12,23 @@ databases: [agent_control]
 
 secrets:
   model_key: {shape: base64, dev: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=}
-  control_gateway: {shape: hex, dev: dev-agent-control-gateway-key}
+  t10_agent_control: {shape: hex, dev: dev-only-t10-agent-control-service-secret-change-me}
+
+accounts:
+  - {seed_env: T10_AGENT_CONTROL_SECRET, secret: t10_agent_control}
 
 provides:
   workbench: {id: agents, service: t10-agent-control}
+  # Its service token lists providers and checks tenants' keys on the gateway.
+  lists:
+    model_key_checkers: [t10-agent-control]
 
 links:
   - env:
       agent-pi:
+        # Routes, and a tenant's customization of the assistant.
         AGENT_CONTROL_URL: "{url:t10-agent-control}"
-        # A tenant's customization of the assistant.
-        AGENT_TENANT_CONFIG_URL: "{url:t10-agent-control}"
       ai-gateway-llm:
-        AGENT_CONTROL_GATEWAY_KEY: "{secret:control_gateway}"
         AGENT_CONTROL_URL: "{url:t10-agent-control}"
       ai-gateway-agent:
         AGENT_CONTROL_URL: "{url:t10-agent-control}"
@@ -49,9 +53,9 @@ services:
       AUTH_URL: "{url:auth-server}"
       WORKBENCH_URL: "{public:workbench}"
       MODEL_KEY: "{secret:model_key}"
-      # Its own client on the gateway, to check tenants' keys before it stores them.
+      # Its own account: the gateway checks tenants' keys for it before it stores them.
+      AUTH_CLIENT_SECRET: "{secret:t10_agent_control}"
       MODEL_GATEWAY_URL: "{url:ai-gateway-llm}"
-      MODEL_GATEWAY_KEY: "{secret:control_gateway}"
     compose:
       restart: unless-stopped
       environment:
@@ -74,8 +78,9 @@ services:
     env:
       DATABASE_URL: "{db:agent_control}"
       MODEL_KEY: "{secret:model_key}"
+      AUTH_URL: "{url:auth-server}"
+      AUTH_CLIENT_SECRET: "{secret:t10_agent_control}"
       MODEL_GATEWAY_URL: "{url:ai-gateway-llm}"
-      MODEL_GATEWAY_KEY: "{secret:control_gateway}"
     compose:
       entrypoint:
         - /bin/sh

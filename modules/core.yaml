@@ -60,6 +60,12 @@ accounts:
 
 provides:
   workbench: {id: collab, service: t10-collab}
+  # Lists other modules add to, read as {list:name}. Collab posts its work
+  # events to automations as account=module:prefix; audit readers come from
+  # add-ons such as t10-ops.
+  lists:
+    event_sources: ["t10-collab=collab:work"]
+    audit_readers: []
   mcp:
     - server: collab
       service: t10-collab
@@ -84,6 +90,14 @@ provides:
       title: Pi Assistant
       open: true
       routes: [{pool: assistant}]
+    # With the tool gateway on, every Pi tool call goes through it, so the
+    # gateway can hold a tenant's tool list and tenants may customize Pi.
+    with_tools:
+      pool:
+        capabilities: [steer, interrupt, voice, retry, background_tasks, durable_runs, tenant_config]
+        tools_via_gateway: true
+      entry:
+        tenant_agents: {customize: true}
   clients:
     - id: t10-mac-client
       name: t10 for Mac
@@ -227,6 +241,8 @@ services:
       AUTH_ISSUER: "{issuer:auth-server}"
       AUTH_URL: "{url:auth-server}"
       AUTH_CLIENT_SECRET: "{secret:t10_collab}"
+      # The services whose service tokens read its work-item audit.
+      AUDIT_READERS: "{list:audit_readers}"
     compose:
       restart: unless-stopped
       healthcheck:
@@ -270,7 +286,7 @@ services:
       COLLAB_MCP_URL: "{mcp:collab}"
       KNOWLEDGE_MCP_URL: "{mcp:knowledge}"
       MODULES_MCP_URL: "{modules_mcp}"
-      TOOL_GATEWAY_URL: "{tools}"
+      TOOLS_URL: "{tools}"
       # A provider directly, so no user or tenant ID leaves with a model call.
       LLM_IDENTITY_HEADERS: none
       LLM_BASE_URL: "{setting:model_base_url}"

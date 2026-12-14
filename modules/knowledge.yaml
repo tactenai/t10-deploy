@@ -23,7 +23,7 @@ settings:
     doc: An OpenAI-compatible /v1 for embeddings, such as the gateway's.
   embedding_api_key:
     type: secret
-    required_when: {vectors: qdrant}
+    doc: A key for embedding_url; leave it out for the gateway, which takes knowledge's own service token.
   embedding_model:
     default: embedding
   embedding_provider_model:
@@ -62,6 +62,12 @@ links:
         EMBEDDING_MODEL: "{setting:embedding_model}"
         EMBEDDING_PROVIDER_MODEL: "{setting:embedding_provider_model}"
         EMBEDDING_DIMENSIONS: "{setting:embedding_dimensions}"
+  - with: [gateway]
+    env:
+      # AI search terms, and gateway embeddings, with knowledge's own service token.
+      t10-knowledge:
+        MODEL_GATEWAY_URL: "{url:ai-gateway-llm}"
+    note: Knowledge has no AI search terms without the gateway.
   - with: [control]
     env:
       t10-knowledge:

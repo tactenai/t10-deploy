@@ -80,6 +80,7 @@ Values may hold these references, and nothing else is evaluated:
 | `{setting:key}`, `{setting:module.key}` | a setting; `${...}` left for Compose | filled in |
 | `{image:name}` | the release's pin | the same |
 | `{list:modules}`, `{list:agents}`, `{list:agents_routed}`, `{list:replicas}`, `{list:grant_actions:svc}`, `{list:grant_audiences:svc}`, `{list:tool_servers}`, `{list:tool_module_servers}` | the shared lists, from what the modules that are on provide | the same |
+| `{list:name}`, `{list:a+b}` | a list modules add to with `provides.lists`, or several joined; empty leaves the variable out | the same |
 | `{mcp:server}`, `{mcp_server:server}`, `{tools}`, `{modules_mcp}`, `{router}` | where a harness reaches a server, directly or through the tool gateway | the same |
 | `{file:name}` | a rendered file: `clients.yaml`, `agent-routes.json`, `init-db.sql`, `permissions` | a ConfigMap |
 | `{bind}`, `{hostport:svc}`, `{dev}`, `{mode}`, `{name}`, `{ns}`, `{domain}` | the config's values | the same |
@@ -93,7 +94,8 @@ A value that is one reference to a whole number is written as a number, as Compo
 | --- | --- |
 | `workbench` | An entry in workbench's `MODULE_URLS` |
 | `mcp` | MCP URLs on the harnesses that `use` the server, their grant actions and audiences, their `clients.yaml` runtimes, and `TOOL_SERVERS` when `tools` is on. `via_tools: modules` goes through `/mcp/modules`; `module: true` lists it in `TOOL_MODULE_SERVERS` |
-| `harness` | A replica in every agent table, a pool and an agent in `agent-routes.json`, a `clients.yaml` runtime with the same grant as its environment |
+| `harness` | A replica in every agent table, a pool and an agent in `agent-routes.json`, a `clients.yaml` runtime with the same grant as its environment. Its `with_tools` pool and entry keys are added when a tool gateway is on, such as `tools_via_gateway` |
+| `lists` | Entries on named lists that other modules' settings read as `{list:name}`: readers lists (`audit_readers`, `audit_content_readers`, `model_key_checkers`) name service accounts, `event_sources` names `account=module:prefix`. A module that reads a list it may leave empty declares it with `[]`, and a name no module declares is an error |
 | `runtimes` | `clients.yaml` runtimes. `of: harnesses` is the union of every harness that is on, less `exclude`; `router: true` puts the router's audience first |
 | `runtime_audiences` | Audiences added to another module's runtime |
 | `clients` | OAuth clients in `clients.yaml`, written as there, with references |

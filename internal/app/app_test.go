@@ -2,10 +2,12 @@ package app
 
 import (
 	"bytes"
+	"encoding/json"
 	"io/fs"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 	"testing"
@@ -388,19 +390,197 @@ func TestMemoryWithoutTi(t *testing.T) {
 		t.Fatal("memory's links")
 	}
 	// Pi reaches memory only through the tool gateway's /mcp/modules, which is off here.
-	if e := env(t, w, "agent-pi"); e["MODULES_MCP_URL"] != "" || e["TOOL_GATEWAY_URL"] != "" {
+	if e := env(t, w, "agent-pi"); e["MODULES_MCP_URL"] != "" || e["TOOLS_URL"] != "" {
 		t.Fatalf("agent-pi has a modules route with no tool gateway: %v", e)
 	}
 }
 
-func TestVoiceAgentTable(t *testing.T) {
+// A call goes to the router, which places it on a pool that takes calls;
+// without the gateway, to the default harness.
+func TestVoiceAgentURL(t *testing.T) {
 	_, w := render(t, mkPlan(t, modules("  voice: on\n  ti: on\n")))
-	if got := env(t, w, "t10-livekit-agent")["AGENT_URLS"]; got != "assistant.quickstart-0=http://agent-pi:9800,ti.agent-ti-0=http://agent-ti:18120/agents/ti" {
-		t.Fatalf("AGENT_URLS %s", got)
+	e := env(t, w, "t10-livekit-agent")
+	if e["AGENT_URL"] != "http://ai-gateway-agent:18090/agent" || e["AGENT_URLS"] != "" || e["AGENT_PI_URL"] != "" {
+		t.Fatalf("%v", e)
 	}
-	_, w = render(t, mkPlan(t, modules("  voice: on\n")))
-	if got := env(t, w, "t10-livekit-agent")["AGENT_URLS"]; got != "assistant.quickstart-0=http://agent-pi:9800" {
-		t.Fatalf("AGENT_URLS %s", got)
+	_, w = render(t, mkPlan(t, modules("  voice: on\n  gateway: off\n  tools: off\n  control: off\n")))
+	if got := env(t, w, "t10-livekit-agent")["AGENT_URL"]; got != "http://agent-pi:9800/agent" {
+		t.Fatalf("AGENT_URL %s", got)
+	}
+}
+
+// opsAddOn is an add-on that reads audit, as t10-ops' module file does.
+func opsAddOn(t *testing.T) string {
+	dir := t.TempDir()
+	os.WriteFile(filepath.Join(dir, "ops.yaml"), []byte(`id: ops
+requires: [console]
+secrets:
+  t10_ops: {shape: hex, dev: dev-only-ops}
+accounts:
+  - {seed_env: T10_OPS_SECRET, secret: t10_ops}
+provides:
+  lists:
+    audit_readers: [t10-ops]
+`), 0o644)
+	return dir
+}
+
+func addOnPlan(t *testing.T, dir, mods string) *plan.Plan {
+	c, err := config.Parse([]byte("target: compose\nrelease: "+release0+"\nmodule_paths: ["+dir+"]\nmodules:\n"+mods), filepath.Join(t.TempDir(), "t10.yaml"), testEnv)
+	if err != nil {
+		t.Fatal(err)
+	}
+	p, err := Check(c, Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return p
+}
+
+// service-access: "A deployment without t10-ops" and "The add-on turned on".
+func TestReadersListsFollowTheModulesOn(t *testing.T) {
+	dir := opsAddOn(t)
+	full := "  console: on\n  tools: on\n  automations: on\n  sandbox: {network: \"off\", acknowledge: docker-socket}\n"
+	readers := []struct{ svc, key string }{
+		{"t10-collab", "AUDIT_READERS"}, {"t10-automations", "AUDIT_READERS"}, {"ai-gateway-llm", "AUDIT_READERS"},
+		{"ai-gateway-tools", "AUDIT_READERS"}, {"t10-sandbox", "AUDIT_READERS"},
+	}
+	_, w := render(t, addOnPlan(t, dir, full))
+	for _, r := range readers {
+		if strings.Contains(env(t, w, r.svc)[r.key], "t10-ops") {
+			t.Errorf("%s %s names t10-ops with ops off", r.svc, r.key)
+		}
+	}
+	if got := env(t, w, "ai-gateway-llm")["AUDIT_CONTENT_READERS"]; got != "t10-console" {
+		t.Errorf("AUDIT_CONTENT_READERS %q", got)
+	}
+	if got := env(t, w, "t10-sandbox")["AUDIT_READERS"]; got != "t10-console" {
+		t.Errorf("sandbox AUDIT_READERS %q", got)
+	}
+	before, _ := w.Accounts()
+
+	_, w = render(t, addOnPlan(t, dir, full+"  ops: on\n"))
+	for _, r := range readers {
+		if got := env(t, w, r.svc)[r.key]; !strings.Contains(got, "t10-ops") {
+			t.Errorf("%s %s = %q, want t10-ops on it", r.svc, r.key, got)
+		}
+	}
+	if got := env(t, w, "ai-gateway-llm")["AUDIT_CONTENT_READERS"]; got != "t10-console" {
+		t.Errorf("t10-ops is a facts reader only: AUDIT_CONTENT_READERS %q", got)
+	}
+	if got := env(t, w, "t10-sandbox")["AUDIT_READERS"]; got != "t10-ops,t10-console" {
+		t.Errorf("sandbox AUDIT_READERS %q", got)
+	}
+	// No secret for it beyond its own client secret.
+	after, _ := w.Accounts()
+	added := slices.IndexFunc(after, func(e wire.EnvVar) bool { return e.Key.Value == "T10_OPS_SECRET" })
+	if len(after) != len(before)+1 || added < 0 {
+		t.Errorf("accounts went from %d to %d", len(before), len(after))
+	}
+	for _, svc := range w.Services() {
+		for k := range env(t, w, svc) {
+			if strings.HasSuffix(k, "_KEY") && strings.HasPrefix(k, "AUDIT_") {
+				t.Errorf("%s still has %s", svc, k)
+			}
+		}
+	}
+}
+
+// module-events: "Knowledge turned off".
+func TestEventSources(t *testing.T) {
+	for _, mods := range []string{"  automations: on\n", "  automations: on\n  knowledge: on\n"} {
+		_, w := render(t, mkPlan(t, modules(mods)))
+		if got := env(t, w, "t10-automations")["EVENT_SOURCES"]; got != "t10-collab=collab:work" {
+			t.Errorf("%sEVENT_SOURCES %q", mods, got)
+		}
+	}
+}
+
+func TestServiceAccounts(t *testing.T) {
+	_, w := render(t, mkPlan(t, modules("  console: on\n  tools: on\n")))
+	accounts, _ := w.Accounts()
+	seeded := map[string]string{}
+	for _, a := range accounts {
+		seeded[a.Key.Value] = a.Value.Text
+	}
+	// The console's service account is its sign-in client; control has its own.
+	if seeded["T10_CONSOLE_SECRET"] == "" || seeded["T10_CONSOLE_SECRET"] != env(t, w, "t10-console")["AUTH_CLIENT_SECRET"] {
+		t.Errorf("console's account: %v", seeded)
+	}
+	if seeded["T10_AGENT_CONTROL_SECRET"] == "" || seeded["T10_AGENT_CONTROL_SECRET"] != env(t, w, "t10-agent-control")["AUTH_CLIENT_SECRET"] {
+		t.Errorf("control's account: %v", seeded)
+	}
+	if got := env(t, w, "ai-gateway-llm")["MODEL_KEY_CHECKERS"]; got != "t10-agent-control" {
+		t.Errorf("MODEL_KEY_CHECKERS %q", got)
+	}
+	if got := env(t, w, "t10-console")["MODEL_GATEWAY_URL"]; got != "http://ai-gateway-llm:18080" {
+		t.Errorf("console MODEL_GATEWAY_URL %q", got)
+	}
+	for _, svc := range []string{"ai-gateway-llm", "ai-gateway-agent", "ai-gateway-tools"} {
+		if env(t, w, svc)["AUTH_CLIENT_SECRET"] == "" {
+			t.Errorf("%s has no AUTH_CLIENT_SECRET", svc)
+		}
+	}
+}
+
+// Pi reaches its tools through the gateway when tools is on, so it may be customized.
+func TestPiThroughTheToolGateway(t *testing.T) {
+	_, w := render(t, mkPlan(t, modules("  control: on\n  tools: on\n  knowledge: on\n")))
+	e := env(t, w, "agent-pi")
+	if e["COLLAB_MCP_URL"] != "http://ai-gateway-tools:18095/mcp/collab" || e["KNOWLEDGE_MCP_URL"] != "http://ai-gateway-tools:18095/mcp/knowledge" || e["TOOLS_URL"] != "http://ai-gateway-tools:18095" {
+		t.Fatalf("%v", e)
+	}
+	clients, err := w.ClientsYAML()
+	if err != nil {
+		t.Fatal(err)
+	}
+	var doc struct {
+		Runtimes []struct {
+			Name         string `yaml:"name"`
+			ToolAudience string `yaml:"tool_audience"`
+		} `yaml:"runtimes"`
+	}
+	yaml.Unmarshal(clients, &doc)
+	found := false
+	for _, r := range doc.Runtimes {
+		if r.Name == "agent-pi" {
+			found = r.ToolAudience == "ai-gateway-tools"
+		}
+	}
+	if !found {
+		t.Errorf("agent-pi's runtime has no tool_audience:\n%s", clients)
+	}
+	routes, err := w.RoutesJSON()
+	if err != nil {
+		t.Fatal(err)
+	}
+	var r struct {
+		Pools map[string]struct {
+			Capabilities    []string `json:"capabilities"`
+			ToolsViaGateway bool     `json:"tools_via_gateway"`
+		} `json:"pools"`
+		Agents map[string]struct {
+			TenantAgents struct {
+				Customize bool `json:"customize"`
+			} `json:"tenant_agents"`
+		} `json:"agents"`
+	}
+	if err := json.Unmarshal(routes, &r); err != nil {
+		t.Fatal(err)
+	}
+	pool := r.Pools["assistant"]
+	if !pool.ToolsViaGateway || !slices.Contains(pool.Capabilities, "tenant_config") || !r.Agents["assistant"].TenantAgents.Customize {
+		t.Fatalf("assistant without tools via the gateway:\n%s", routes)
+	}
+
+	// Without the tool gateway, Pi calls its servers directly and isn't customizable.
+	_, w = render(t, mkPlan(t, modules("  control: on\n  tools: off\n  knowledge: on\n")))
+	routes, _ = w.RoutesJSON()
+	if strings.Contains(string(routes), "tools_via_gateway") || strings.Contains(string(routes), "customize") {
+		t.Fatalf("%s", routes)
+	}
+	if got := env(t, w, "agent-pi")["COLLAB_MCP_URL"]; got != "http://t10-collab:8082/mcp" {
+		t.Fatalf("COLLAB_MCP_URL %s", got)
 	}
 }
 
@@ -638,7 +818,7 @@ func TestModulesAloneHaveRequiredEnv(t *testing.T) {
 
 func TestDroppedRequiredSettingFails(t *testing.T) {
 	data, _ := fs.ReadFile(t10deploy.Modules(), "console.yaml")
-	broken := strings.Replace(string(data), `      GATEWAY_AUDIT_URL: "{url:ai-gateway-llm}"`+"\n", "", 1)
+	broken := strings.Replace(string(data), `      AGENT_CONTROL_URL: "{url:t10-agent-control}"`+"\n", "", 1)
 	if broken == string(data) {
 		t.Fatal("console.yaml changed: update this test")
 	}
@@ -657,7 +837,7 @@ func TestDroppedRequiredSettingFails(t *testing.T) {
 		t.Fatal(err)
 	}
 	m := requiredEnvMissing(wire.New(p, secrets.Local(), "x"))
-	if len(m) != 1 || m[0] != "t10-console GATEWAY_AUDIT_URL" {
+	if len(m) != 1 || m[0] != "t10-console AGENT_CONTROL_URL" {
 		t.Fatalf("missing %v", m)
 	}
 }

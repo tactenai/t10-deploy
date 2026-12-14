@@ -17,7 +17,7 @@ See the workspace's `openspec/changes/archive/2026-12-10-add-deploy-config/propo
 - **Compose.** `t10-quickstart/compose.yml` (7 services) and `compose.all.yml` (22) repeat five services with different seed, database setup and `clients.yaml`. Light creates its databases through Postgres's `initdb.d` on a new volume. All runs a `databases` one-shot on every start. `compose.dev.yml` and `scripted/compose.yml` are overrides on top of Light.
 - **The demo.** `deploy/edge/demo/gen.py` reads `compose.all.yml` as text, generates secrets into `~/.t10-demo/secrets.json`, edits `clients.all.yaml` with regexes and writes an override. Its flags (`--tool-gateway`, `--external-agents`, `--ops`, `--livekit`, `--prospects`) each patch several services.
 - **The cluster.** `deploy/k8s/base` lists every component's `deploy/k8s/` as a resource. `overlays/local` adds infra, catalog components (`catalog/collab`, `catalog/memory`, `catalog/demo`), `components/ops` and `components/sandbox`, and about 150 lines of patches that do the same wiring as the Compose files. Image pins are in the overlay's `images:`. `scripts/build-pinned.sh` and four checks read them.
-- **The services already allow this.** `auth-setup` creates a service account only when its secret is set. auth-server takes all three `LIVEKIT_*` settings or none. t10-knowledge and t10-sandbox treat `AGENT_CONTROL_URL` as optional. t10-automations needs only `AGENT_URL`, which can be a harness, and needs `AGENT_CONTROL_URL` only with a runner secret. The console requires `AGENT_CONTROL_URL` and `GATEWAY_AUDIT_URL`. The workbench treats a module in `MODULE_URLS` that doesn't answer as unavailable, not absent (workbench's `docs/module-visibility.md`). So leaving a module out is a matter of not naming it, and `deploy/profiles.md`'s rule "a new service never becomes a requirement of Light" holds.
+- **The services already allow this.** `auth-setup` creates a service account only when its secret is set. auth-server takes all three `LIVEKIT_*` settings or none. t10-knowledge and t10-sandbox treat `AGENT_CONTROL_URL` as optional. t10-automations needs only `AGENT_URL`, which can be a harness, and needs `AGENT_CONTROL_URL` only with a runner secret. The console requires `AGENT_CONTROL_URL`. The workbench treats a module in `MODULE_URLS` that doesn't answer as unavailable, not absent (workbench's `docs/module-visibility.md`). So leaving a module out is a matter of not naming it, and `deploy/profiles.md`'s rule "a new service never becomes a requirement of Light" holds.
 
 ## Goals / Non-Goals
 
@@ -101,10 +101,13 @@ Every setting that names several modules is built from one collection:
 | `permissions` | memory (and any module with roles) | auth-server's permissions directory, and the cluster's `catalog/` components |
 | `databases` | `database` | the `databases` one-shot / the cluster's database setup |
 | `accounts` | `account` | auth setup's `*_SECRET` settings |
+| readers lists, `EVENT_SOURCES` | `provides.lists` (console, control, core, the ops add-on) | `AUDIT_READERS` and `AUDIT_CONTENT_READERS` on the gateways, collab, automations and sandbox; the gateway's `MODEL_KEY_CHECKERS`; automations' `EVENT_SOURCES` |
 
 A harness says which MCP servers it uses (agent-pi: collab; agent-ti: collab, knowledge, memory, workspace). Its grant and its auth runtime are its own audience plus the gateway's audiences when `gateway` is on, plus the audience and actions of each MCP server it uses that is on. The voice worker's and t10-automations' runtimes are the union of the harnesses they call. So one module file sets agent-ti's environment and auth-server's `clients.yaml` from the same data, which today are kept equal by hand (and aren't: agent-pi's grant names `t10-knowledge` with no knowledge URL).
 
-With `tools` on, MCP URLs point at `ai-gateway-tools` (`/mcp/<server>`, or `/mcp/modules` for module servers such as memory, as `gen.py` does) and the tool audience is `ai-gateway-tools`.
+With `tools` on, MCP URLs point at `ai-gateway-tools` (`/mcp/<server>`, or `/mcp/modules` for module servers such as memory, as `gen.py` does) and the tool audience is `ai-gateway-tools`. A harness's `with_tools` adds pool and entry keys then: agent-pi's pool gets `tools_via_gateway` and `tenant_config`, and its agent `customize`, so tenants may customize Pi Assistant only where the gateway can hold their tool list.
+
+Services that read another's data admit it by account, from a list the data's owner holds: no shared keys. A module adds its account to a named list (`provides.lists`), and a service reads the list as `{list:audit_readers}`, built from the modules that are on, so a reader that isn't deployed is on no list. An empty list leaves the setting out.
 
 ### 4. The modules and what they need
 
@@ -121,10 +124,10 @@ From the services' config loading, not only from today's Compose files:
 | `memory` | t10-memory | core | collab's `GROUP_READERS`; ti, tools |
 | `automations` | t10-automations | core | collab (`AUTOMATIONS_URL`, `RUN_RESULTS`); `AGENT_URL` is ai-gateway-agent with gateway on, agent-pi without; control |
 | `sandbox` | t10-sandbox, egress, runtime (Compose) | ti | control for the network ceiling |
-| `voice` | livekit-server (when internal), t10-livekit-agent | core | ti's replica; gateway for speech (`SPEECH_URL`), as the demo and cluster do |
+| `voice` | livekit-server (when internal), t10-livekit-agent | core | `AGENT_URL` is ai-gateway-agent with gateway on, which places calls on a pool that takes them, agent-pi without; gateway for speech (`SPEECH_URL`), as the demo and cluster do |
 | `console` | t10-console | control | – |
 | `external-agents` | none; adds the `t10-runner` runtime, the `external` agent, `TOOLS_URL` on workbench | tools, automations, control | – |
-| `ops` (t10-ops repo) | t10-ops, agent-sre | console, gateway | tools' audit key |
+| `ops` (t10-ops repo) | t10-ops, agent-sre | console, gateway | `t10-ops` on the audit readers lists |
 | `sessions` (t10-sessions repo) | t10-sessions | control | ai-gateway-agent's `SESSIONS_URL`; harnesses' archive settings |
 
 `control` needs `gateway` because control checks a tenant's model key through the gateway before storing it. The reverse, gateway without control, is Standard in `deploy/profiles.md`, with routes and keys from files: that profile isn't rendered yet (no routes-file settings in the catalog), so `gateway` on its own renders with `AGENT_URLS` routing, as Light does.
@@ -155,7 +158,7 @@ A component whose manifests can't be used as they are (for example, one that har
 
 ### 7a. Clusters set up by hand
 
-The local cluster was made by hand: each workload reads its database URL and account secret from its own Secret, and the data on it was made with those values. Rendering secrets for it would replace them. So a config says `infra.secrets: existing`, and the overlay sets no secret, except where a module's secret names the Secret and key holding it on a cluster (`gateway_default` in `ai-gateway-llm`, the ops key in `t10-ops`).
+The local cluster was made by hand: each workload reads its database URL and account secret from its own Secret, and the data on it was made with those values. Rendering secrets for it would replace them. So a config says `infra.secrets: existing`, and the overlay sets no secret, except where a module's secret names the Secret and key holding it on a cluster (`gateway_default` in `ai-gateway-llm`).
 
 Comparing the rendered local config with the old overlay found more that the design has to hold:
 

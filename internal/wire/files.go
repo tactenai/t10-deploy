@@ -212,6 +212,7 @@ func without(list, drop []string) []string {
 func (w *Wire) RoutesJSON() ([]byte, error) {
 	pools, agents := mapping(), mapping()
 	def := ""
+	tools := w.provided(func(p catalog.Provides) *catalog.Endpoint { return p.Tools }) != nil
 	for _, m := range w.P.Modules() {
 		if h := m.Provides.Harness; h != nil && w.Has(h.Service) {
 			u, _, err := w.url(h.Service)
@@ -227,11 +228,17 @@ func (w *Wire) RoutesJSON() ([]byte, error) {
 			for _, r := range w.Replicas(h) {
 				add(replicas, r[0], scalar(r[1]))
 			}
+			if tools {
+				mergeKeys(pool, &h.WithTools.Pool)
+			}
 			setKey(pool, "replicas", replicas)
 			add(pools, h.Agent, pool)
 			entry := deepCopy(&h.Entry)
 			if entry.Kind == 0 {
 				entry = mapping()
+			}
+			if tools {
+				mergeKeys(entry, &h.WithTools.Entry)
 			}
 			add(agents, h.Agent, entry)
 			if h.Default || def == "" {
@@ -261,6 +268,33 @@ func (w *Wire) RoutesJSON() ([]byte, error) {
 	}
 	buf.WriteByte('\n')
 	return buf.Bytes(), nil
+}
+
+// mergeKeys sets each of extra's keys on n, merging maps into maps, so
+// with_tools can add one key under tenant_agents.
+func mergeKeys(n, extra *yaml.Node) {
+	if extra.Kind != yaml.MappingNode {
+		return
+	}
+	for i := 0; i+1 < len(extra.Content); i += 2 {
+		key, value := extra.Content[i].Value, extra.Content[i+1]
+		if value.Kind == yaml.MappingNode {
+			if have := valueOf(n, key); have != nil && have.Kind == yaml.MappingNode {
+				mergeKeys(have, value)
+				continue
+			}
+		}
+		setKey(n, key, deepCopy(value))
+	}
+}
+
+func valueOf(n *yaml.Node, key string) *yaml.Node {
+	for i := 0; i+1 < len(n.Content); i += 2 {
+		if n.Content[i].Value == key {
+			return n.Content[i+1]
+		}
+	}
+	return nil
 }
 
 // writeJSON writes a YAML node as JSON with one space of indent, keeping key order.

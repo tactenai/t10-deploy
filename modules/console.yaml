@@ -13,7 +13,14 @@ secrets:
   console_client: {shape: hex, dev: dev-only-t10-console-client-secret-change-me}
   console_session: {shape: base64, dev: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=}
 
+# Its service account is its sign-in client: auth setup seeds the same secret.
+accounts:
+  - {seed_env: T10_CONSOLE_SECRET, secret: console_client}
+
 provides:
+  # It reads model-call bodies, the tool audit and sandbox egress with its service token.
+  lists:
+    audit_content_readers: [t10-console]
   clients:
     - id: t10-console
       name: Platform console
@@ -38,7 +45,7 @@ services:
     kube_port: 18020
     host_port: 8020
     public_host: t10-console
-    required_env: [AGENT_CONTROL_URL, AUTH_CLIENT_SECRET, AUTH_ISSUER, CONSOLE_PUBLIC_URL, DATABASE_URL, GATEWAY_AUDIT_URL]
+    required_env: [AGENT_CONTROL_URL, AUTH_CLIENT_SECRET, AUTH_ISSUER, CONSOLE_PUBLIC_URL, DATABASE_URL]
     env:
       DATABASE_URL: "{db:console}"
       AUTH_ISSUER: "{issuer:auth-server}"
@@ -47,8 +54,7 @@ services:
       AUTH_CLIENT_SECRET: "{secret:console_client}"
       CONSOLE_SESSION_KEY: "{secret:console_session}"
       AGENT_CONTROL_URL: "{url:t10-agent-control}"
-      GATEWAY_AUDIT_URL: "{url:ai-gateway-llm}"
-      GATEWAY_AUDIT_KEY: "{secret:audit}"
+      MODEL_GATEWAY_URL: "{url:ai-gateway-llm}"
     compose:
       restart: unless-stopped
       environment:

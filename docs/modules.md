@@ -17,7 +17,7 @@ Generated from `modules/` by `go run ./cmd/t10-deploy modules --doc`: don't edit
 | [`control`](#control) | Runtime routing, tenant agent settings and model keys, agent teammates and skills. | `core`, `gateway` | - |
 | [`tools`](#tools) | Harnesses' tool calls through ai-gateway-tools - connectors, policy and the tool audit. | `core`, `gateway` | `control` |
 | [`ti`](#ti) | agent-ti and its agents, with tenant customization and agent teammates. | `core`, `gateway` | `control`, `automations` |
-| [`knowledge`](#knowledge) | Document upload and search for people and agents. | `core` | `control` |
+| [`knowledge`](#knowledge) | Document upload and search for people and agents. | `core` | `gateway`, `control` |
 | [`memory`](#memory) | Person, team and company memory for assistants. | `core` | - |
 | [`automations`](#automations) | Scheduled and event-driven agent runs, and the firings that wake agent teammates. | `core` | `control` |
 | [`sandbox`](#sandbox) | A sandbox for each Ti conversation, where it writes files and runs code. | `core`, `ti` | `tools`, `control` |
@@ -92,6 +92,7 @@ Document upload and search for people and agents.
 
 Runs `t10-knowledge`. Needs `core`.
 
+- Knowledge has no AI search terms without the gateway.
 - Knowledge has no per-tenant settings (such as AI search terms) without control.
 
 | Setting | Type | Default | |
@@ -100,7 +101,7 @@ Runs `t10-knowledge`. Needs `core`.
 | `qdrant_url` | string |  | Required when vectors is qdrant. Your Qdrant, such as http://qdrant:6333. |
 | `qdrant_api_key` | secret |  | Required when vectors is qdrant. |
 | `embedding_url` | string |  | Required when vectors is qdrant. An OpenAI-compatible /v1 for embeddings, such as the gateway's. |
-| `embedding_api_key` | secret |  | Required when vectors is qdrant. |
+| `embedding_api_key` | secret |  | A key for embedding_url; leave it out for the gateway, which takes knowledge's own service token. |
 | `embedding_model` | string | `embedding` |  |
 | `embedding_provider_model` | string |  | Required when vectors is qdrant. The provider's embedding model. |
 | `embedding_dimensions` | number |  | Required when vectors is qdrant. |

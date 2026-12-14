@@ -92,7 +92,7 @@ func (w *Wire) Module(name string) *catalog.Module { return w.services[name].mod
 // Service returns a running service.
 func (w *Wire) Service(name string) *catalog.Service { return w.services[name].svc }
 
-var refRe = regexp.MustCompile(`\{(url|public|issuer|host|hostport|ws|ws_public|bind|dev|name|ns|secret|sha256|db|image|setting|list|mcp|mcp_server|tools|modules_mcp|router|file|mode|state|domain)(?::([A-Za-z0-9_.:/@-]+))?\}`)
+var refRe = regexp.MustCompile(`\{(url|public|issuer|host|hostport|ws|ws_public|bind|dev|name|ns|secret|sha256|db|image|setting|list|mcp|mcp_server|tools|modules_mcp|router|file|mode|state|domain)(?::([A-Za-z0-9_.:/@+-]+))?\}`)
 
 // Resolve replaces every reference in s. A reference to something that isn't
 // deployed makes the whole value Absent.
@@ -532,9 +532,50 @@ func (w *Wire) list(name, sub string) (Value, error) {
 		}
 		parts = aud
 	default:
-		return Value{}, fmt.Errorf("unknown list %s", name)
+		contributed, err := w.contributed(name)
+		if err != nil {
+			return Value{}, err
+		}
+		if len(contributed) == 0 {
+			// Nobody on the list: the setting is left out, as the service's
+			// own empty default.
+			return Value{Absent: true}, nil
+		}
+		parts = contributed
 	}
 	return Value{Text: strings.Join(parts, ",")}, nil
+}
+
+// contributed is the union of the lists modules add to by provides.lists, from
+// the modules that are on, in module order. name may join several with +, such
+// as audit_readers+audit_content_readers. A name no module in the catalog adds
+// to is an error, so a typo isn't an empty list.
+func (w *Wire) contributed(name string) ([]string, error) {
+	var parts []string
+	for _, one := range strings.Split(name, "+") {
+		known := false
+		for _, m := range w.P.Catalog.Modules {
+			if _, ok := m.Provides.Lists[one]; ok {
+				known = true
+				break
+			}
+		}
+		if !known {
+			return nil, fmt.Errorf("unknown list %s", one)
+		}
+		for _, m := range w.P.Modules() {
+			for _, entry := range m.Provides.Lists[one] {
+				v, err := w.Resolve(m, entry)
+				if err != nil {
+					return nil, err
+				}
+				if !v.Absent {
+					parts = appendNew(parts, v.Text)
+				}
+			}
+		}
+	}
+	return parts, nil
 }
 
 // Replicas lists a harness's replicas as [instance, URL]: on Compose its one

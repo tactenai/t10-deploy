@@ -102,7 +102,7 @@ services:
       MEMORY_MCP_SERVER: "{mcp_server:memory}"
       WORKSPACE_MCP_URL: "{mcp:workspace}"
       MODULES_MCP_URL: "{modules_mcp}"
-      TOOL_GATEWAY_URL: "{tools}"
+      TOOLS_URL: "{tools}"
       # The gateway alias smart, as agent-pi uses for its main model.
       CHAT_MODEL_ID: "{setting:gateway.harness_smart_model}"
     compose:

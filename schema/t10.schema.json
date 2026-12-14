@@ -392,7 +392,9 @@
             {
               "additionalProperties": false,
               "properties": {
-                "embedding_api_key": {},
+                "embedding_api_key": {
+                  "description": "A key for embedding_url; leave it out for the gateway, which takes knowledge's own service token."
+                },
                 "embedding_dimensions": {
                   "anyOf": [
                     {

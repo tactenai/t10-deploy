@@ -98,6 +98,9 @@ type Provides struct {
 	Tools       *Endpoint   `yaml:"tools"`  // the tool gateway harnesses reach MCP servers through
 	// RuntimeAudiences adds audiences to another module's runtime, by runtime name.
 	RuntimeAudiences map[string][]string `yaml:"runtime_audiences"`
+	// Lists adds entries to named lists other modules' settings read as
+	// {list:name}, such as a reader's account on audit_readers.
+	Lists map[string][]string `yaml:"lists"`
 }
 
 // Endpoint is a service other services reach, with the audience its tokens need.
@@ -140,6 +143,13 @@ type Harness struct {
 	// Pods is how many replicas its StatefulSet runs on a cluster, each a
 	// replica named after its pod (<name>-0, <name>-1), as session IDs carry it.
 	Pods int `yaml:"pods"`
+	// WithTools holds pool and entry keys added when a tool gateway is on, such
+	// as tools_via_gateway, for a harness that reaches its tools through it
+	// only then.
+	WithTools struct {
+		Pool  yaml.Node `yaml:"pool"`
+		Entry yaml.Node `yaml:"entry"`
+	} `yaml:"with_tools"`
 }
 
 // Runtime is a clients.yaml runtime that isn't a harness.

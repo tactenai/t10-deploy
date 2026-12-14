@@ -125,7 +125,9 @@ services:
       LIVEKIT_URL: "{ws:livekit-server}"
       LIVEKIT_API_KEY: "{secret:livekit_key}"
       LIVEKIT_API_SECRET: "{secret:livekit_secret}"
-      AGENT_PI_URL: "{url:agent-pi}/agent"
+      # The router places each call on a pool that takes calls, and sends a
+      # session's later turns to its replica; without the gateway, the default harness.
+      AGENT_URL: "{router}/agent"
       AUTH_URL: "{url:auth-server}"
       AUTH_CLIENT_SECRET: "{secret:livekit_agent}"
       DASHSCOPE_API_KEY: "{setting:dashscope_api_key}"
@@ -133,8 +135,6 @@ services:
       TTS_PROVIDER: "{setting:tts}"
       # Replies come from the agents, which keep the conversation, so calls are saved with the chat.
       LLM_PROVIDER: agent_pi
-      # A replica table, as on ai-gateway-agent: a call reaches the replica that holds its session.
-      AGENT_URLS: "{list:replicas}"
       QWEN_TTS_VOICE: "{setting:voice}"
       OPENAI_SPEECH_API_KEY: "{setting:speech_api_key}"
       OPENAI_SPEECH_BASE_URL: "{setting:speech_base_url}"

@@ -49,13 +49,15 @@ secrets:
   gateway_default: {shape: hex, dev: dev-gateway-api-key, kubernetes: {secret: ai-gateway-llm, key: GATEWAY_DEFAULT_API_KEY}}
   ai_gateway: {shape: hex, dev: dev-only-ai-gateway-service-secret-change-me}
   ai_gateway_llm: {shape: hex, dev: dev-only-ai-gateway-llm-service-secret-change-me}
-  audit: {shape: hex, dev: dev-audit-key}
 
 accounts:
   - {seed_env: AI_GATEWAY_SECRET, secret: ai_gateway}
   - {seed_env: AI_GATEWAY_LLM_SECRET, secret: ai_gateway_llm}
 
 provides:
+  lists:
+    audit_content_readers: []
+    model_key_checkers: []
   model: {service: ai-gateway-llm, path: /v1, audience: ai-gateway-llm}
   router: {service: ai-gateway-agent, audience: ai-gateway}
 
@@ -95,9 +97,13 @@ services:
       GATEWAY_DEFAULT_API_KEY: "{secret:gateway_default}"
       AUTH_ISSUER: "{issuer:auth-server}"
       AUTH_URL: "{url:auth-server}"
-      AI_GATEWAY_LLM_CLIENT_SECRET: "{secret:ai_gateway_llm}"
+      AUTH_CLIENT_SECRET: "{secret:ai_gateway_llm}"
       DASHSCOPE_API_KEY: "{setting:dashscope_api_key}"
-      AUDIT_CONSOLE_KEY: "{secret:audit}"
+      # Who reads audit with a service token: facts (t10-ops), and bodies (t10-console).
+      AUDIT_READERS: "{list:audit_readers}"
+      AUDIT_CONTENT_READERS: "{list:audit_content_readers}"
+      # Who may list providers and check a tenant's key before storing it.
+      MODEL_KEY_CHECKERS: "{list:model_key_checkers}"
     # A cluster keeps its providers, audit store and caches in its own config.
     env_by_target:
       compose:
@@ -128,14 +134,14 @@ services:
     image: ai-gateway
     port: 18090
     host_port: 7201
-    required_env: [AUTH_ISSUER, AI_GATEWAY_LLM_URL]
+    required_env: [AUTH_ISSUER, MODEL_GATEWAY_URL]
     env:
       # The replica table: <agent>.<AGENT_INSTANCE_ID>=harness.
       AGENT_URLS: "{list:replicas}"
       AUTH_ISSUER: "{issuer:auth-server}"
       AUTH_URL: "{url:auth-server}"
-      AI_GATEWAY_CLIENT_SECRET: "{secret:ai_gateway}"
-      AI_GATEWAY_LLM_URL: "{url:ai-gateway-llm}"
+      AUTH_CLIENT_SECRET: "{secret:ai_gateway}"
+      MODEL_GATEWAY_URL: "{url:ai-gateway-llm}"
       AI_GATEWAY_LLM_API_KEY: "{secret:gateway_default}"
     compose:
       restart: unless-stopped

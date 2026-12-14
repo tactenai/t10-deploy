@@ -85,12 +85,14 @@ services:
     port: 18260
     host_port: 8260
     kubernetes: {kind: StatefulSet}
-    required_env: [AUTH_ISSUER, DATABASE_URL, SANDBOX_CLIENT_SECRET]
+    required_env: [AUTH_ISSUER, DATABASE_URL, AUTH_CLIENT_SECRET]
     env:
       DATABASE_URL: "{db:sandbox}"
       AUTH_ISSUER: "{issuer:auth-server}"
       AUTH_URL: "{url:auth-server}"
-      SANDBOX_CLIENT_SECRET: "{secret:t10_sandbox}"
+      AUTH_CLIENT_SECRET: "{secret:t10_sandbox}"
+      # The egress record's readers: operators' tools and the console.
+      AUDIT_READERS: "{list:audit_readers+audit_content_readers}"
       # The runtime image every sandbox runs, pinned as the others are.
       SANDBOX_IMAGE: "{image:t10-sandbox-runtime}"
     compose:
@@ -125,7 +127,7 @@ services:
       DATABASE_URL: "{db:sandbox}"
       AUTH_ISSUER: "{issuer:auth-server}"
       AUTH_URL: "{url:auth-server}"
-      SANDBOX_CLIENT_SECRET: "{secret:t10_sandbox}"
+      AUTH_CLIENT_SECRET: "{secret:t10_sandbox}"
     compose:
       restart: unless-stopped
       environment:
