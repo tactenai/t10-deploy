@@ -66,6 +66,9 @@ provides:
       # needs and names every agent a call can reach. Assistants draft in collab
       # on calls and never write directly.
       exclude: [work:write, work:send]
+      # Calls go through ai-gateway-agent, which places them, so the call's
+      # token has to name the router too.
+      router: true
       extra: {voice: true}
 
 links:

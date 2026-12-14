@@ -7,6 +7,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"sort"
 	"strings"
@@ -402,6 +403,14 @@ func TestVoiceAgentURL(t *testing.T) {
 	e := env(t, w, "t10-livekit-agent")
 	if e["AGENT_URL"] != "http://ai-gateway-agent:18090/agent" || e["AGENT_URLS"] != "" || e["AGENT_PI_URL"] != "" {
 		t.Fatalf("%v", e)
+	}
+	// ai-gateway-agent takes only tokens that name it, so a call's grant does.
+	clients, err := w.ClientsYAML()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !regexp.MustCompile(`(?s)- name: t10-livekit-agent\n.*?audiences: \[ai-gateway,`).Match(clients) {
+		t.Fatalf("the voice runtime's audiences lack ai-gateway:\n%s", clients)
 	}
 	_, w = render(t, mkPlan(t, modules("  voice: on\n  gateway: off\n  tools: off\n  control: off\n")))
 	if got := env(t, w, "t10-livekit-agent")["AGENT_URL"]; got != "http://agent-pi:9800/agent" {
