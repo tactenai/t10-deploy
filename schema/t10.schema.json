@@ -297,7 +297,10 @@
                   "description": "The provider's name for the smart model, which serves chat."
                 },
                 "tenant_id": {},
-                "tenant_name": {}
+                "tenant_name": {},
+                "time_zone": {
+                  "description": "The business's time zone, such as America/New_York. The agents are told the date and time in it before each answer."
+                }
               },
               "type": "object"
             }

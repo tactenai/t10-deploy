@@ -42,6 +42,7 @@ Runs `postgres`, `databases`, `seed`, `auth-server`, `t10-collab`, `agent-pi`, `
 | `tenant_id` | string | `ten_acme` |  |
 | `tenant_name` | string | `Acme` |  |
 | `languages` | string | `${T10_LANGUAGES:-}` | The languages people may choose, the default first, such as zh-Hans. Empty offers all. |
+| `time_zone` | string | `${T10_TIME_ZONE:-Asia/Shanghai}` | The business's time zone, such as America/New_York. The agents are told the date and time in it before each answer. |
 | `partners` | string | `${T10_PARTNERS:-}` | on lets a tenant admin trust another app that signs people in. |
 | `fake_oidc` | string | `${T10_FAKE_OIDC:-}` | on adds a fake OIDC provider to try partner sign-in with. Local only. |
 

@@ -35,6 +35,9 @@ settings:
   languages:
     default: "${T10_LANGUAGES:-}"
     doc: The languages people may choose, the default first, such as zh-Hans. Empty offers all.
+  time_zone:
+    default: "${T10_TIME_ZONE:-Asia/Shanghai}"
+    doc: The business's time zone, such as America/New_York. The agents are told the date and time in it before each answer.
   partners:
     default: "${T10_PARTNERS:-}"
     doc: on lets a tenant admin trust another app that signs people in.
@@ -294,6 +297,8 @@ services:
       LLM_API: "{setting:model_api}"
       FAST_MODEL_ID: "{setting:fast_model}"
       SMART_MODEL_ID: "{setting:smart_model}"
+      # The date and time the agent is told before each answer.
+      BUSINESS_TIME_ZONE: "{setting:time_zone}"
     compose:
       restart: unless-stopped
       volumes:
