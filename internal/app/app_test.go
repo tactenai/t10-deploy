@@ -627,6 +627,18 @@ func TestLightCallsProviderDirectly(t *testing.T) {
 	}
 }
 
+func TestTimeZoneReachesTheAgents(t *testing.T) {
+	_, w := render(t, mkPlan(t, modules("  core: {time_zone: America/New_York}\n  ti: on\n")))
+	pi, ti := env(t, w, "agent-pi"), env(t, w, "agent-ti")
+	if pi["BUSINESS_TIME_ZONE"] != "America/New_York" || ti["BUSINESS_TIME_ZONE"] != "America/New_York" || ti["GREETING_TIME_ZONE"] != "America/New_York" {
+		t.Fatalf("set: pi %q, ti %q %q", pi["BUSINESS_TIME_ZONE"], ti["BUSINESS_TIME_ZONE"], ti["GREETING_TIME_ZONE"])
+	}
+	_, w = render(t, mkPlan(t, modules("  ti: on\n")))
+	if z := env(t, w, "agent-ti")["BUSINESS_TIME_ZONE"]; z != "${T10_TIME_ZONE:-Asia/Shanghai}" {
+		t.Fatalf("unset: %q", z)
+	}
+}
+
 func TestQdrantLink(t *testing.T) {
 	envs := map[string]string{"QK": "q", "EK": "e"}
 	for k, v := range testEnv {

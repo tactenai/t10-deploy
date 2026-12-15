@@ -105,6 +105,9 @@ services:
       TOOLS_URL: "{tools}"
       # The gateway alias smart, as agent-pi uses for its main model.
       CHAT_MODEL_ID: "{setting:gateway.harness_smart_model}"
+      # The date and time Ti is told before each answer, and a call greeting's time of day.
+      BUSINESS_TIME_ZONE: "{setting:core.time_zone}"
+      GREETING_TIME_ZONE: "{setting:core.time_zone}"
     compose:
       restart: unless-stopped
       volumes:
