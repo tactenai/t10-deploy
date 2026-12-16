@@ -1,5 +1,7 @@
 # t10-deploy
 
+> **Part of [t10](https://github.com/tactenai/t10)**, the self-hosted platform for AI agents that act for a whole team, each with the permissions of the person who asked. Start there to run everything in about five minutes, and star it if it helps.
+
 One file says what a t10 deployment runs. `t10-deploy` checks it, then writes plain Docker Compose or a Kustomize overlay, and starts it.
 
 ```yaml
@@ -26,7 +28,7 @@ Install the binary, with no Go and no source:
 curl -fsSL https://github.com/tactenai/t10-deploy/releases/latest/download/install.sh | sh
 ```
 
-or run the image, `ghcr.io/tactenai/t10-deploy`, which is the same binary. [t10-quickstart](https://github.com/tactenai/t10-quickstart)'s `./t10` finds the version it pins and runs it. [docs/commands.md](docs/commands.md) lists every command, including `upgrade`, `down`, `status` and `logs`. From a checkout you can also run `go run ./cmd/t10-deploy plan -f t10.yaml`.
+or run the image, `ghcr.io/tactenai/t10-deploy`, which is the same binary. [t10](https://github.com/tactenai/t10)'s `./t10` finds the version it pins and runs it. [docs/commands.md](docs/commands.md) lists every command, including `upgrade`, `down`, `status` and `logs`. From a checkout you can also run `go run ./cmd/t10-deploy plan -f t10.yaml`.
 
 ## What you choose
 
