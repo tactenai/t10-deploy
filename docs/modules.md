@@ -138,6 +138,8 @@ On Compose, t10-sandbox mounts this host's Docker socket, which is root on the h
 | `acknowledge` | string |  | On Compose, docker-socket, to say you know t10-sandbox drives this host's Docker. |
 | `allow_in_production` | boolean | `false` | On Compose in production, true to run it anyway on a host only you use. |
 | `docker_gid` | string | `${DOCKER_GID:-0}` | The Docker socket's group, so the non-root service can use it - 0 on Docker Desktop, the docker group's id on Linux. |
+| `site_keys` | string | `` | Remote sites that may connect, as name:sha256-hex of each site's key, comma separated. Empty, there are none and nothing listens on t10-sandbox's sites port, 18261. A site runs sandboxes and keeps their files elsewhere, with t10-sandbox's compose.site.yml; expose 18261 to it (the Service's sites port on a cluster; a Compose override here). |
+| `tenant_sites` | string | `` | Tenants whose new workspaces go to a remote site, as tenant=site, comma separated. Existing workspaces stay where they are. |
 
 ## voice
 

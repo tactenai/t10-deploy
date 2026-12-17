@@ -515,6 +515,12 @@
                     }
                   ],
                   "description": "Internet access from workspaces. allowlist or public lets a tenant admin turn it on per agent in Customize."
+                },
+                "site_keys": {
+                  "description": "Remote sites that may connect, as name:sha256-hex of each site's key, comma separated. Empty, there are none and nothing listens on t10-sandbox's sites port, 18261. A site runs sandboxes and keeps their files elsewhere, with t10-sandbox's compose.site.yml; expose 18261 to it (the Service's sites port on a cluster; a Compose override here)."
+                },
+                "tenant_sites": {
+                  "description": "Tenants whose new workspaces go to a remote site, as tenant=site, comma separated. Existing workspaces stay where they are."
                 }
               },
               "type": "object"
