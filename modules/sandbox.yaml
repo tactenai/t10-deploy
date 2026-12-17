@@ -22,6 +22,15 @@ settings:
   docker_gid:
     default: "${DOCKER_GID:-0}"
     doc: The Docker socket's group, so the non-root service can use it - 0 on Docker Desktop, the docker group's id on Linux.
+  site_keys:
+    default: ""
+    doc: >-
+      Remote sites that may connect, as name:sha256-hex of each site's key, comma separated. Empty, there are none and
+      nothing listens on t10-sandbox's sites port, 18261. A site runs sandboxes and keeps their files elsewhere, with
+      t10-sandbox's compose.site.yml; expose 18261 to it (the Service's sites port on a cluster; a Compose override here).
+  tenant_sites:
+    default: ""
+    doc: Tenants whose new workspaces go to a remote site, as tenant=site, comma separated. Existing workspaces stay where they are.
 
 acknowledge:
   compose:
@@ -95,6 +104,9 @@ services:
       AUDIT_READERS: "{list:audit_readers+audit_content_readers}"
       # The runtime image every sandbox runs, pinned as the others are.
       SANDBOX_IMAGE: "{image:t10-sandbox-runtime}"
+      # Remote sites: who may connect, and which tenants' new workspaces go there.
+      SANDBOX_SITE_KEYS: "{setting:site_keys}"
+      SANDBOX_TENANT_SITES: "{setting:tenant_sites}"
     compose:
       restart: unless-stopped
       group_add: ["{setting:docker_gid}"]
