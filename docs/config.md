@@ -84,7 +84,7 @@ A secret is never written in the file. Write `${NAME}` and set `NAME` in `.env` 
 
 On compose, `${...}` stays in the output and Compose fills it in from `.env`; the renderer links `.env` into `.t10/` so `docker compose -f .t10/compose.yml` finds it. On kubernetes the renderer fills it in, and secret settings go into a Secret.
 
-The secrets t10 makes for itself (service accounts, session keys, signing and TOTP keys, LiveKit's key) are fixed development values in `local` mode. In `production` they're generated on the first render into `<state>/secrets.json` (`~/.t10/<name>/` unless `--state` says otherwise; the directory `0700`, files `0600`) and kept on every later render. `--rotate` makes new ones, which makes existing data unreadable: use it only on a new deployment.
+The secrets t10 makes for itself (service accounts, session keys, signing and TOTP keys, LiveKit's key) are fixed development values in `local` mode. In `production` they're generated on the first render into `<state>/secrets.json` (`~/.t10/<name>/` unless `--state` says otherwise; the directory `0700`, files `0600`) and kept on every later render. `--rotate` makes new ones, which makes existing data unreadable: use it only on a new deployment. It also makes a new `collab_code_hooks` key, from which t10-collab derives every code host hook's secret, so every GitHub hook a work group has connected stops being taken until its owners add it again.
 
 ## Commands
 

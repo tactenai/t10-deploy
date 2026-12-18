@@ -385,6 +385,19 @@ func TestAutomationsAndCollab(t *testing.T) {
 	}
 }
 
+// Collab derives each code host hook's secret from CODE_HOOK_KEY: a fixed dev
+// value locally, a generated one in production.
+func TestCollabCodeHookKey(t *testing.T) {
+	_, w := render(t, mkPlan(t, ""))
+	if got := env(t, w, "t10-collab")["CODE_HOOK_KEY"]; got != "dev-only-t10-collab-code-hooks-key-change-me" {
+		t.Fatalf("local CODE_HOOK_KEY %q", got)
+	}
+	_, w = render(t, mkPlan(t, "mode: production\nexpose:\n  domain: example.com\n"))
+	if got := env(t, w, "t10-collab")["CODE_HOOK_KEY"]; got == "" || strings.HasPrefix(got, "dev-only") {
+		t.Fatalf("production CODE_HOOK_KEY %q", got)
+	}
+}
+
 func TestMemoryWithoutTi(t *testing.T) {
 	_, w := render(t, mkPlan(t, modules("  memory: on\n")))
 	if !strings.Contains(env(t, w, "workbench")["MODULE_URLS"], "memory=") || env(t, w, "t10-collab")["GROUP_READERS"] != "t10-memory" {

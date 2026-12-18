@@ -52,6 +52,9 @@ secrets:
   admin_password: {shape: password, dev: change-me-enterprise-admin}
   agent_pi: {shape: hex, dev: dev-only-agent-pi-service-secret-change-me}
   t10_collab: {shape: hex, dev: dev-only-t10-collab-service-secret-change-me}
+  # Collab derives each code host hook's secret from it: a new one breaks every
+  # hook a work group has connected.
+  collab_code_hooks: {shape: hex, dev: dev-only-t10-collab-code-hooks-key-change-me}
   workbench_client: {shape: hex, dev: dev-only-t10-workbench-client-secret-change-me}
   workbench_session: {shape: base64, dev: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=}
   totp_key: {shape: totp, dev: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=}
@@ -246,6 +249,8 @@ services:
       AUTH_CLIENT_SECRET: "{secret:t10_collab}"
       # The services whose service tokens read its work-item audit.
       AUDIT_READERS: "{list:audit_readers}"
+      # The key each code host hook's secret is derived from.
+      CODE_HOOK_KEY: "{secret:collab_code_hooks}"
     compose:
       restart: unless-stopped
       healthcheck:
