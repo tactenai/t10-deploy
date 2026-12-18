@@ -48,6 +48,9 @@ provides:
           - collab:work_ask
           - collab:work_answer
           - collab:work_send
+          - collab:work_start
+          - collab:work_move
+          - collab:work_resume
       open: true
 
 links:
