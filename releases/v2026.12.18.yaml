@@ -1,0 +1,29 @@
+# The images of quickstart v2026.12.18: v2026.12.17.1 with change add-agent-coordinator.
+# A work group's workflow may be led by an agent teammate, its coordinator, with a
+# person to escalate to and an autonomy budget per task; the coordinator resumes,
+# moves and starts tasks, and escalates; the Software delivery template adds a
+# Coordinator on Ti. Ti teammates keep work_start, work_move and work_resume (in
+# modules/ti.yaml, so this needs tool v0.2.5 on a new install; a running deployment
+# publishes Ti's catalog entry with them). Moved: t10-collab, workbench,
+# t10-agent-control, t10-agents. Each is pinned by the commit it was built from
+# (sha- tags) or, for third-party images, by digest. Both targets take every image
+# from here; docs/releases.md says how to move a pin.
+release: v2026.12.18
+images:
+  postgres: postgres:17-alpine@sha256:69bacad2d537e24ac7f3e54cf875c3f0c2e8a985a40db3f63d27ab777748cd67
+  livekit-server: livekit/livekit-server:v1.14.0@sha256:b0d5e14b41154c43a4b0128f58f82be2aa2ed1eaddbc4bb9aec2913b4fc23df2
+  auth-server: ghcr.io/tactenai/auth-server:sha-589f3e2
+  t10-collab: ghcr.io/tactenai/t10-collab:sha-7459647
+  agent-pi: ghcr.io/tactenai/agent-pi:sha-f0fd286
+  workbench: ghcr.io/tactenai/workbench:sha-231eadb
+  t10-agent-control: ghcr.io/tactenai/t10-agent-control:sha-2de10e6
+  ai-gateway: ghcr.io/tactenai/ai-gateway:sha-c62bb7a
+  t10-automations: ghcr.io/tactenai/t10-automations:sha-ecbb326
+  t10-memory: ghcr.io/tactenai/t10-memory:sha-fc5d701
+  t10-knowledge: ghcr.io/tactenai/t10-knowledge:sha-4c5342f
+  t10-sandbox: ghcr.io/tactenai/t10-sandbox:sha-aa1261b
+  t10-sandbox-runtime: ghcr.io/tactenai/t10-sandbox-runtime:sha-62dd9cb
+  t10-agents: ghcr.io/tactenai/t10-agents:sha-3577f08
+  agent-ti: ghcr.io/tactenai/agent-ti:sha-29d5359
+  t10-livekit-agent: ghcr.io/tactenai/t10-livekit-agent:sha-643d941
+  t10-console: ghcr.io/tactenai/t10-console:sha-82dac02
