@@ -31,6 +31,20 @@ settings:
   tenant_sites:
     default: ""
     doc: Tenants whose new workspaces go to a remote site, as tenant=site, comma separated. Existing workspaces stay where they are.
+  tenant_browsers:
+    default: ""
+    doc: >-
+      How many workspaces of one organization may have the web browser open at once (agents with 网页浏览 on); empty, 5.
+      A browsing workspace used 200-530 MiB at its peak on the local cluster, under a 2 GiB limit.
+  browser_memory_bytes:
+    default: ""
+    doc: The memory limit of a workspace whose agent may browse, in bytes; empty, 2 GiB (2147483648).
+  browser_pids:
+    default: ""
+    doc: The process limit of a workspace whose agent may browse; empty, 1024.
+  browser_idle:
+    default: ""
+    doc: How long an unused browser stays open in its workspace, such as 5m; empty, 5 minutes.
 
 acknowledge:
   compose:
@@ -107,6 +121,11 @@ services:
       # Remote sites: who may connect, and which tenants' new workspaces go there.
       SANDBOX_SITE_KEYS: "{setting:site_keys}"
       SANDBOX_TENANT_SITES: "{setting:tenant_sites}"
+      # The web browser: workspaces with it open per organization, and a browsing workspace's limits.
+      SANDBOX_TENANT_BROWSERS: "{setting:tenant_browsers}"
+      SANDBOX_BROWSER_MEMORY_BYTES: "{setting:browser_memory_bytes}"
+      SANDBOX_BROWSER_PIDS: "{setting:browser_pids}"
+      SANDBOX_BROWSER_IDLE: "{setting:browser_idle}"
     compose:
       restart: unless-stopped
       group_add: ["{setting:docker_gid}"]
