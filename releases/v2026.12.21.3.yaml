@@ -1,0 +1,26 @@
+# The images of release v2026.12.21.3: v2026.12.21.2 with change add-browser-runtime-site.
+# t10-sandbox can start browser sandboxes on runtime sites, remote sites that only run
+# sandboxes while the files stay with t10-sandbox (browser_sites, SANDBOX_BROWSER_SITES),
+# falling back to its own driver when they're away or full. Off unless browser_sites is
+# set. Only t10-sandbox moved, and it migrates its database (0007). A new setting, so
+# tool v0.2.8. Each is pinned by the commit it was built from (sha- tags) or, for
+# third-party images, by digest; docs/releases.md says how to move a pin.
+release: v2026.12.21.3
+images:
+  postgres: postgres:17-alpine@sha256:69bacad2d537e24ac7f3e54cf875c3f0c2e8a985a40db3f63d27ab777748cd67
+  livekit-server: livekit/livekit-server:v1.14.0@sha256:b0d5e14b41154c43a4b0128f58f82be2aa2ed1eaddbc4bb9aec2913b4fc23df2
+  auth-server: ghcr.io/tactenai/auth-server:sha-f8cb535
+  t10-collab: ghcr.io/tactenai/t10-collab:sha-ddc5418
+  agent-pi: ghcr.io/tactenai/agent-pi:sha-4dc4a34
+  workbench: ghcr.io/tactenai/workbench:sha-056636a
+  t10-agent-control: ghcr.io/tactenai/t10-agent-control:sha-d93cfe5
+  ai-gateway: ghcr.io/tactenai/ai-gateway:sha-aa84a45
+  t10-automations: ghcr.io/tactenai/t10-automations:sha-08782ca
+  t10-memory: ghcr.io/tactenai/t10-memory:sha-fcf103d
+  t10-knowledge: ghcr.io/tactenai/t10-knowledge:sha-3f46b73
+  t10-sandbox: ghcr.io/tactenai/t10-sandbox:sha-cde0d89
+  t10-sandbox-runtime: ghcr.io/tactenai/t10-sandbox-runtime:sha-cf75449
+  t10-agents: ghcr.io/tactenai/t10-agents:sha-9ab8c58
+  agent-ti: ghcr.io/tactenai/agent-ti:sha-44ff43a
+  t10-livekit-agent: ghcr.io/tactenai/t10-livekit-agent:sha-c5fb2d8
+  t10-console: ghcr.io/tactenai/t10-console:sha-5135320
