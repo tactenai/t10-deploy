@@ -1143,3 +1143,17 @@ func TestOnePinSet(t *testing.T) {
 		}
 	}
 }
+
+// Runtime sites reach t10-sandbox as SANDBOX_BROWSER_SITES, empty unless set
+// (add-browser-runtime-site).
+func TestSandboxBrowserSites(t *testing.T) {
+	hash := strings.Repeat("ab", 32)
+	_, w := render(t, mkPlan(t, modules("  sandbox: {acknowledge: docker-socket, site_keys: \"mh5:"+hash+"\", browser_sites: \"mh5:4\"}\n")))
+	if got := env(t, w, "t10-sandbox"); got["SANDBOX_BROWSER_SITES"] != "mh5:4" || got["SANDBOX_SITE_KEYS"] != "mh5:"+hash {
+		t.Fatalf("t10-sandbox env: %v", got)
+	}
+	_, w = render(t, mkPlan(t, modules("  sandbox: {acknowledge: docker-socket}\n")))
+	if got := env(t, w, "t10-sandbox")["SANDBOX_BROWSER_SITES"]; got != "" {
+		t.Fatalf("browser sites by default: %q", got)
+	}
+}
