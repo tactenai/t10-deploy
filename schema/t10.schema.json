@@ -506,9 +506,6 @@
                 "browser_pids": {
                   "description": "The process limit of a workspace whose agent may browse; empty, 1024."
                 },
-                "browser_sites": {
-                  "description": "Runtime sites, which only run sandboxes: a browser call's sandbox starts on the first that is connected and under its limit, as name:limit, comma separated, in order; otherwise here. The files stay here. Each name needs a site_keys entry and can't be in tenant_sites. Size each limit to the site's memory, 2 GiB per browsing workspace."
-                },
                 "docker_gid": {
                   "description": "The Docker socket's group, so the non-root service can use it - 0 on Docker Desktop, the docker group's id on Linux."
                 },
@@ -528,8 +525,8 @@
                   ],
                   "description": "Internet access from workspaces. allowlist or public lets a tenant admin turn it on per agent in Customize."
                 },
-                "shell_sites": {
-                  "description": "Runtime sites that also take the other starts, as name:limit, comma separated, in order: the limit is for sandboxes without room for the browser (1 GiB each). An agent that may browse has that room from the start, so its starts count against the same site's browser_sites limit and go only to a site in both. Empty, those starts run here."
+                "runtime_sites": {
+                  "description": "Runtime sites, which only run sandboxes, as names, comma separated, in order: every start is offered to each that is connected, and the site decides whether it has room (its own SANDBOX_SITE_MEMORY, SANDBOX_SITE_MAX_SANDBOXES and SANDBOX_SITE_PROFILES, set where it runs); otherwise it runs here. The files stay here. Each name needs a site_keys entry and can't be in tenant_sites. Replaces browser_sites and shell_sites."
                 },
                 "site_keys": {
                   "description": "Remote sites that may connect, as name:sha256-hex of each site's key, comma separated. Empty, there are none and nothing listens on t10-sandbox's sites port, 18261. A site runs sandboxes and keeps their files elsewhere, with t10-sandbox's compose.site.yml; expose 18261 to it (the Service's sites port on a cluster; a Compose override here)."

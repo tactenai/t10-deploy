@@ -31,19 +31,13 @@ settings:
   tenant_sites:
     default: ""
     doc: Tenants whose new workspaces go to a remote site, as tenant=site, comma separated. Existing workspaces stay where they are.
-  browser_sites:
+  runtime_sites:
     default: ""
     doc: >-
-      Runtime sites, which only run sandboxes: a browser call's sandbox starts on the first that is connected and under
-      its limit, as name:limit, comma separated, in order; otherwise here. The files stay here. Each name needs a
-      site_keys entry and can't be in tenant_sites. Size each limit to the site's memory, 2 GiB per browsing workspace.
-  shell_sites:
-    default: ""
-    doc: >-
-      Runtime sites that also take the other starts, as name:limit, comma separated, in order: the limit is for
-      sandboxes without room for the browser (1 GiB each). An agent that may browse has that room from the start, so
-      its starts count against the same site's browser_sites limit and go only to a site in both. Empty, those starts
-      run here.
+      Runtime sites, which only run sandboxes, as names, comma separated, in order: every start is offered to each that
+      is connected, and the site decides whether it has room (its own SANDBOX_SITE_MEMORY, SANDBOX_SITE_MAX_SANDBOXES
+      and SANDBOX_SITE_PROFILES, set where it runs); otherwise it runs here. The files stay here. Each name needs a
+      site_keys entry and can't be in tenant_sites. Replaces browser_sites and shell_sites.
   tenant_browsers:
     default: ""
     doc: >-
@@ -134,8 +128,7 @@ services:
       # Remote sites: who may connect, and which tenants' new workspaces go there.
       SANDBOX_SITE_KEYS: "{setting:site_keys}"
       SANDBOX_TENANT_SITES: "{setting:tenant_sites}"
-      SANDBOX_BROWSER_SITES: "{setting:browser_sites}"
-      SANDBOX_SHELL_SITES: "{setting:shell_sites}"
+      SANDBOX_RUNTIME_SITES: "{setting:runtime_sites}"
       # The web browser: workspaces with it open per organization, and a browsing workspace's limits.
       SANDBOX_TENANT_BROWSERS: "{setting:tenant_browsers}"
       SANDBOX_BROWSER_MEMORY_BYTES: "{setting:browser_memory_bytes}"
