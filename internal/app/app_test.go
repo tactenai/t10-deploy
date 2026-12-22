@@ -1144,16 +1144,20 @@ func TestOnePinSet(t *testing.T) {
 	}
 }
 
-// Runtime sites reach t10-sandbox as SANDBOX_BROWSER_SITES, empty unless set
-// (add-browser-runtime-site).
-func TestSandboxBrowserSites(t *testing.T) {
+// Runtime sites reach t10-sandbox as SANDBOX_RUNTIME_SITES, names only, empty
+// unless set: each site decides its own room (add-browser-runtime-site 10).
+func TestSandboxRuntimeSites(t *testing.T) {
 	hash := strings.Repeat("ab", 32)
-	_, w := render(t, mkPlan(t, modules("  sandbox: {acknowledge: docker-socket, site_keys: \"mh5:"+hash+"\", browser_sites: \"mh5:4\", shell_sites: \"mh5:6\"}\n")))
-	if got := env(t, w, "t10-sandbox"); got["SANDBOX_BROWSER_SITES"] != "mh5:4" || got["SANDBOX_SHELL_SITES"] != "mh5:6" || got["SANDBOX_SITE_KEYS"] != "mh5:"+hash {
+	_, w := render(t, mkPlan(t, modules("  sandbox: {acknowledge: docker-socket, site_keys: \"mh5:"+hash+"\", runtime_sites: \"mh5\"}\n")))
+	got := env(t, w, "t10-sandbox")
+	if got["SANDBOX_RUNTIME_SITES"] != "mh5" || got["SANDBOX_SITE_KEYS"] != "mh5:"+hash {
 		t.Fatalf("t10-sandbox env: %v", got)
 	}
+	if _, ok := got["SANDBOX_BROWSER_SITES"]; ok {
+		t.Fatalf("the removed setting is still sent: %v", got)
+	}
 	_, w = render(t, mkPlan(t, modules("  sandbox: {acknowledge: docker-socket}\n")))
-	if got := env(t, w, "t10-sandbox")["SANDBOX_BROWSER_SITES"]; got != "" {
-		t.Fatalf("browser sites by default: %q", got)
+	if got := env(t, w, "t10-sandbox")["SANDBOX_RUNTIME_SITES"]; got != "" {
+		t.Fatalf("runtime sites by default: %q", got)
 	}
 }
