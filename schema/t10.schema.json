@@ -528,6 +528,9 @@
                   ],
                   "description": "Internet access from workspaces. allowlist or public lets a tenant admin turn it on per agent in Customize."
                 },
+                "shell_sites": {
+                  "description": "Runtime sites that also take the other starts, as name:limit, comma separated, in order: the limit is for sandboxes without room for the browser (1 GiB each). An agent that may browse has that room from the start, so its starts count against the same site's browser_sites limit and go only to a site in both. Empty, those starts run here."
+                },
                 "site_keys": {
                   "description": "Remote sites that may connect, as name:sha256-hex of each site's key, comma separated. Empty, there are none and nothing listens on t10-sandbox's sites port, 18261. A site runs sandboxes and keeps their files elsewhere, with t10-sandbox's compose.site.yml; expose 18261 to it (the Service's sites port on a cluster; a Compose override here)."
                 },
