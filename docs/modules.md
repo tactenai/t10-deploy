@@ -145,6 +145,7 @@ On Compose, t10-sandbox mounts this host's Docker socket, which is root on the h
 | `browser_memory_bytes` | string | `` | The memory limit of a workspace whose agent may browse, in bytes; empty, 2 GiB (2147483648). |
 | `browser_pids` | string | `` | The process limit of a workspace whose agent may browse; empty, 1024. |
 | `browser_idle` | string | `` | How long an unused browser stays open in its workspace, such as 5m; empty, 5 minutes. |
+| `browser_time_zone` | string | `${T10_HOST_TIME_ZONE:-}` | The time zone the browser's pages see, such as America/New_York. Unset, the host's - in a local deployment the time zone of the machine t10-deploy runs on, otherwise that of the machine the browser runs on (a runtime site's own; UTC on Kubernetes, where its pods can't read the node's). |
 
 ## voice
 

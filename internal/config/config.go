@@ -136,7 +136,43 @@ func Load(path string) (*Config, error) {
 			env[k] = v
 		}
 	}
-	return Parse(data, abs, env)
+	c, err := Parse(data, abs, env)
+	if err != nil {
+		return nil, err
+	}
+	// A local deployment runs on this machine, so its host's time zone is
+	// this one's, for settings that default to it (sandbox's
+	// browser_time_zone). A production one runs elsewhere, and gets none.
+	if c.Mode == "local" && c.Env[HostTimeZone] == "" {
+		c.Env[HostTimeZone] = hostTimeZone(c.Env["TZ"], "/etc/localtime")
+		// And for Compose, which `up` starts with this process's environment
+		// and which reads ${T10_HOST_TIME_ZONE} itself.
+		_ = os.Setenv(HostTimeZone, c.Env[HostTimeZone])
+	}
+	return c, nil
+}
+
+// HostTimeZone names, in a local deployment, the time zone of the machine
+// t10-deploy runs on, such as America/New_York, unless the environment
+// sets it.
+const HostTimeZone = "T10_HOST_TIME_ZONE"
+
+var zoneName = regexp.MustCompile(`^[A-Za-z_]+(/[A-Za-z0-9_+-]+)*$`)
+
+// hostTimeZone is TZ when it names a zone, else the zone the link at
+// localtime points to (macOS and most Linux), else "".
+func hostTimeZone(tz, localtime string) string {
+	if tz = strings.TrimPrefix(tz, ":"); zoneName.MatchString(tz) {
+		return tz
+	}
+	link, err := os.Readlink(localtime)
+	if err != nil {
+		return ""
+	}
+	if _, name, ok := strings.Cut(link, "zoneinfo/"); ok && zoneName.MatchString(name) {
+		return name
+	}
+	return ""
 }
 
 // Parse reads a config from bytes. path names it in errors and fixes its directory.

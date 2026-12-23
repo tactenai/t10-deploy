@@ -506,6 +506,9 @@
                 "browser_pids": {
                   "description": "The process limit of a workspace whose agent may browse; empty, 1024."
                 },
+                "browser_time_zone": {
+                  "description": "The time zone the browser's pages see, such as America/New_York. Unset, the host's - in a local deployment the time zone of the machine t10-deploy runs on, otherwise that of the machine the browser runs on (a runtime site's own; UTC on Kubernetes, where its pods can't read the node's)."
+                },
                 "docker_gid": {
                   "description": "The Docker socket's group, so the non-root service can use it - 0 on Docker Desktop, the docker group's id on Linux."
                 },

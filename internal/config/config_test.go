@@ -2,6 +2,8 @@ package config
 
 import (
 	"errors"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -109,5 +111,24 @@ func TestReleaseDigest(t *testing.T) {
 	}
 	if _, err := parse(t, "target: compose\nrelease: r\nrelease_digest: abc\n"); err == nil || !strings.Contains(err.Error(), "release_digest") {
 		t.Fatalf("short digest: %v", err)
+	}
+}
+
+// The host's time zone comes from TZ, else from where /etc/localtime points.
+func TestHostTimeZone(t *testing.T) {
+	dir := t.TempDir()
+	link := filepath.Join(dir, "localtime")
+	if err := os.Symlink("/var/db/timezone/zoneinfo/America/Chicago", link); err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range []struct{ tz, path, want string }{
+		{":Asia/Tokyo", link, "Asia/Tokyo"},
+		{"", link, "America/Chicago"},
+		{"", filepath.Join(dir, "none"), ""},
+		{"EST+5", filepath.Join(dir, "none"), ""},
+	} {
+		if got := hostTimeZone(c.tz, c.path); got != c.want {
+			t.Errorf("%q %s: %q, want %q", c.tz, c.path, got, c.want)
+		}
 	}
 }

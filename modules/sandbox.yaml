@@ -52,6 +52,9 @@ settings:
   browser_idle:
     default: ""
     doc: How long an unused browser stays open in its workspace, such as 5m; empty, 5 minutes.
+  browser_time_zone:
+    default: "${T10_HOST_TIME_ZONE:-}"
+    doc: The time zone the browser's pages see, such as America/New_York. Unset, the host's - in a local deployment the time zone of the machine t10-deploy runs on, otherwise that of the machine the browser runs on (a runtime site's own; UTC on Kubernetes, where its pods can't read the node's).
 
 acknowledge:
   compose:
@@ -134,6 +137,10 @@ services:
       SANDBOX_BROWSER_MEMORY_BYTES: "{setting:browser_memory_bytes}"
       SANDBOX_BROWSER_PIDS: "{setting:browser_pids}"
       SANDBOX_BROWSER_IDLE: "{setting:browser_idle}"
+      # Pages in the browser see the host's time zone (browser_time_zone, or the
+      # host's /etc/localtime mounted below), and the business's language.
+      SANDBOX_BROWSER_TIME_ZONE: "{setting:browser_time_zone}"
+      SANDBOX_BROWSER_LOCALE: "{setting:core.languages}"
     compose:
       restart: unless-stopped
       group_add: ["{setting:docker_gid}"]
@@ -145,6 +152,7 @@ services:
         SANDBOX_BLOB_DIR: /data/snapshots
       volumes:
         - /var/run/docker.sock:/var/run/docker.sock
+        - /etc/localtime:/etc/localtime:ro
         - sandbox-data:/data
       healthcheck:
         test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:18260/readyz"]
