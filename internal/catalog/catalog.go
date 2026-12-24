@@ -50,7 +50,7 @@ type Module struct {
 // Setting is one setting a module takes.
 type Setting struct {
 	Name         string            `yaml:"-"`
-	Type         string            `yaml:"type"` // string, number, boolean, enum, list, secret
+	Type         string            `yaml:"type"` // string, number, boolean, enum, list, json, secret
 	Values       []string          `yaml:"values"`
 	Default      any               `yaml:"default"`
 	Required     bool              `yaml:"required"`
@@ -327,7 +327,7 @@ func Parse(data []byte, file string) (*Module, error) {
 	return m, nil
 }
 
-var settingTypes = map[string]bool{"string": true, "number": true, "boolean": true, "enum": true, "list": true, "secret": true}
+var settingTypes = map[string]bool{"string": true, "number": true, "boolean": true, "enum": true, "list": true, "json": true, "secret": true}
 
 func (m *Module) index() error {
 	if m.Settings.Kind != 0 {

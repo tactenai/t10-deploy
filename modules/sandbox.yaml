@@ -38,6 +38,35 @@ settings:
       is connected, and the site decides whether it has room (its own SANDBOX_SITE_MEMORY, SANDBOX_SITE_MAX_SANDBOXES
       and SANDBOX_SITE_PROFILES, set where it runs); otherwise it runs here. The files stay here. Each name needs a
       site_keys entry and can't be in tenant_sites. Replaces browser_sites and shell_sites.
+  environment_classes:
+    type: json
+    default: ""
+    doc: >-
+      Kinds of environment a workflow stage may name, which work items get on environment hosts: a list of maps with
+      name, system (macos or linux) and, for linux, image, and optionally cpu, memory, disk and browser; a macos class
+      has checks, each a command and a regular expression its output must match, instead of an image. Empty, there
+      are none, and a stage that names a class waits for one. Given as a list, it goes to SANDBOX_ENV_CLASSES as JSON.
+  environment_hosts:
+    default: ""
+    doc: >-
+      Environment hosts, as names, comma separated: sites that run work items' environments (a Mac with t10-sandbox's
+      macOS host, or a Linux machine with compose.site.yml and SANDBOX_SITE_HOST=true). Each needs a site_keys entry,
+      and can't be in runtime_sites or tenant_sites.
+  tenant_environments:
+    default: ""
+    doc: How many environments one organization may have at once, waiting ones included; empty, 5.
+  environment_wait:
+    default: ""
+    doc: How long an environment may wait for room on a host before its stage stalls, such as 30m; empty, 30 minutes.
+  environment_idle:
+    default: ""
+    doc: How long an environment sits unused before its programs stop (its files stay), such as 30m; empty, 30 minutes.
+  environment_lifetime:
+    default: ""
+    doc: The longest an environment lives, whatever its item, such as 168h; empty, 7 days.
+  host_grace:
+    default: ""
+    doc: How long a host may be away before its environments count as lost, such as 10m; empty, 10 minutes.
   tenant_browsers:
     default: ""
     doc: >-
@@ -99,6 +128,20 @@ links:
         AGENT_CONTROL_URL: "{url:t10-agent-control}"
         AGENT_CONTROL_CACHE: /tmp/control-workspace.json
     note: Workspaces stay offline without control, which holds each agent's network setting.
+  - env:
+      # Collab asks for an item's environments, and lets t10-sandbox read items' states.
+      t10-collab:
+        SANDBOX_URL: "{url:t10-sandbox}"
+        ITEM_STATE_READERS: t10-sandbox
+  - with: [automations]
+    env:
+      # A firing whose stage names a class gets its item's environment; t10-sandbox
+      # asks automations which firing a run's grant belongs to.
+      t10-automations:
+        SANDBOX_URL: "{url:t10-sandbox}"
+      t10-sandbox:
+        AUTOMATIONS_URL: "{url:t10-automations}"
+    note: Without automations no agent's call runs in a work item's environment.
 
 notes:
   - Sandboxes aren't Compose's own containers, so down leaves running ones - docker rm -f $(docker ps -q --filter label=t10.sandbox/managed=true)
@@ -132,6 +175,20 @@ services:
       SANDBOX_SITE_KEYS: "{setting:site_keys}"
       SANDBOX_TENANT_SITES: "{setting:tenant_sites}"
       SANDBOX_RUNTIME_SITES: "{setting:runtime_sites}"
+      # Work items' environments, on environment hosts: the classes stages name,
+      # the hosts, and their limits.
+      SANDBOX_ENV_CLASSES: "{setting:environment_classes}"
+      SANDBOX_HOST_SITES: "{setting:environment_hosts}"
+      SANDBOX_TENANT_ENVIRONMENTS: "{setting:tenant_environments}"
+      SANDBOX_ENV_WAIT: "{setting:environment_wait}"
+      SANDBOX_ENV_IDLE: "{setting:environment_idle}"
+      SANDBOX_ENV_LIFETIME: "{setting:environment_lifetime}"
+      SANDBOX_HOST_GRACE: "{setting:host_grace}"
+      # Ends an environment when its work item is done or dropped.
+      COLLAB_URL: "{url:t10-collab}"
+      # t10 as a hosted runner reaches it, through its host's proxy: Workbench's
+      # public address, which must resolve to a public address for one to run.
+      T10_PUBLIC_URL: "{public:workbench}"
       # The web browser: workspaces with it open per organization, and a browsing workspace's limits.
       SANDBOX_TENANT_BROWSERS: "{setting:tenant_browsers}"
       SANDBOX_BROWSER_MEMORY_BYTES: "{setting:browser_memory_bytes}"

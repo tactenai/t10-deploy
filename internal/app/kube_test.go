@@ -248,3 +248,17 @@ func TestKubeLoadBalancer(t *testing.T) {
 		t.Fatal("an Ingress on one machine")
 	}
 }
+
+// On a cluster the classes' JSON goes as it is, with no Compose escaping, and
+// control's secrets key comes from a Secret (add-runtime-environments 7.1).
+func TestKubeEnvironments(t *testing.T) {
+	kubectl(t)
+	root := fixtures(t)
+	_, _, built := renderKube(t, root, "modules:\n  sandbox:\n    environment_hosts: host1\n    environment_classes: [{name: m, system: macos, checks: [{command: sw_vers, match: \"15$\"}]}]\n  external-agents: on\n")
+	if !strings.Contains(built, `value: '[{"checks":[{"command":"sw_vers","match":"15$"}],"name":"m","system":"macos"}]'`) {
+		t.Fatalf("SANDBOX_ENV_CLASSES:\n%s", built)
+	}
+	if !strings.Contains(built, "name: AGENT_SECRETS_KEY\n          valueFrom:") {
+		t.Fatalf("AGENT_SECRETS_KEY isn't from a Secret:\n%s", built)
+	}
+}

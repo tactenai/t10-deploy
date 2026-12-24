@@ -122,6 +122,8 @@ func settingSchema(s catalog.Setting) obj {
 		t = orRef(enumOf(vals))
 	case "list":
 		t = obj{"type": "array"}
+	case "json":
+		t = obj{"type": []string{"array", "object", "string"}}
 	default:
 		t = obj{}
 	}

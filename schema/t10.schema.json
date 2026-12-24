@@ -512,6 +512,29 @@
                 "docker_gid": {
                   "description": "The Docker socket's group, so the non-root service can use it - 0 on Docker Desktop, the docker group's id on Linux."
                 },
+                "environment_classes": {
+                  "description": "Kinds of environment a workflow stage may name, which work items get on environment hosts: a list of maps with name, system (macos or linux) and, for linux, image, and optionally cpu, memory, disk and browser; a macos class has checks, each a command and a regular expression its output must match, instead of an image. Empty, there are none, and a stage that names a class waits for one. Given as a list, it goes to SANDBOX_ENV_CLASSES as JSON.",
+                  "type": [
+                    "array",
+                    "object",
+                    "string"
+                  ]
+                },
+                "environment_hosts": {
+                  "description": "Environment hosts, as names, comma separated: sites that run work items' environments (a Mac with t10-sandbox's macOS host, or a Linux machine with compose.site.yml and SANDBOX_SITE_HOST=true). Each needs a site_keys entry, and can't be in runtime_sites or tenant_sites."
+                },
+                "environment_idle": {
+                  "description": "How long an environment sits unused before its programs stop (its files stay), such as 30m; empty, 30 minutes."
+                },
+                "environment_lifetime": {
+                  "description": "The longest an environment lives, whatever its item, such as 168h; empty, 7 days."
+                },
+                "environment_wait": {
+                  "description": "How long an environment may wait for room on a host before its stage stalls, such as 30m; empty, 30 minutes."
+                },
+                "host_grace": {
+                  "description": "How long a host may be away before its environments count as lost, such as 10m; empty, 10 minutes."
+                },
                 "network": {
                   "anyOf": [
                     {
@@ -536,6 +559,9 @@
                 },
                 "tenant_browsers": {
                   "description": "How many workspaces of one organization may have the web browser open at once (agents with 网页浏览 on); empty, 5. A browsing workspace used 200-530 MiB at its peak on the local cluster, under a 2 GiB limit."
+                },
+                "tenant_environments": {
+                  "description": "How many environments one organization may have at once, waiting ones included; empty, 5."
                 },
                 "tenant_sites": {
                   "description": "Tenants whose new workspaces go to a remote site, as tenant=site, comma separated. Existing workspaces stay where they are."

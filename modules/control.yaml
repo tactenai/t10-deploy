@@ -12,6 +12,8 @@ databases: [agent_control]
 
 secrets:
   model_key: {shape: base64, dev: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=}
+  # Seals hosted teammates' secrets, such as GH_TOKEN: 32 bytes, base64.
+  agent_secrets: {shape: base64, dev: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=}
   t10_agent_control: {shape: hex, dev: dev-only-t10-agent-control-service-secret-change-me}
 
 accounts:
@@ -53,6 +55,8 @@ services:
       AUTH_URL: "{url:auth-server}"
       WORKBENCH_URL: "{public:workbench}"
       MODEL_KEY: "{secret:model_key}"
+      # Seals hosted teammates' secrets; t10-sandbox reads them opened.
+      AGENT_SECRETS_KEY: "{secret:agent_secrets}"
       # Its own account: the gateway checks tenants' keys for it before it stores them.
       AUTH_CLIENT_SECRET: "{secret:t10_agent_control}"
       MODEL_GATEWAY_URL: "{url:ai-gateway-llm}"

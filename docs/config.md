@@ -101,6 +101,10 @@ With the `./t10` wrapper, the renderer runs from its image; `./t10 up` renders i
 
 On compose, the `sandbox` module mounts the Docker socket, which is root on the host: it needs `acknowledge: docker-socket`, and in production also `allow_in_production: true`. On kubernetes it runs each workspace as a Pod and needs neither.
 
+## Environment hosts
+
+Work items' environments, on a physical Mac or a Linux machine, are the sandbox module's `environment_classes` and `environment_hosts`: [environment-hosts.md](environment-hosts.md).
+
 ## On Kubernetes
 
 The overlay lists each module's manifests (`kubernetes.resources`) in a `base/` beside it that puts them in `namespace`, except a module whose manifests name their own namespaces (t10-sandbox's workspaces); then the modules' Kustomize components, the release's images, and the wired settings as patches, each targeting its workload by kind and name. On a cluster each harness's replicas are its StatefulSet's pods (`agent-pi-0`), and settings only Compose needs (a harness's port and instance, the gateway's providers and audit store) stay out. Files a module names for people, such as `files/agent-routes.json` for `agentctl import` on a new cluster, are written beside the overlay. Apply it with `kubectl kustomize --load-restrictor LoadRestrictionsNone <dir> | kubectl apply -f -`: with generated secrets, the overlay names a kustomization in the state directory, outside it.

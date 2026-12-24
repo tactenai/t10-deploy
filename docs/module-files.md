@@ -105,7 +105,7 @@ A value that is one reference to a whole number is written as a number, as Compo
 
 ## Settings and secrets
 
-A setting may name `targets: [compose]`: it's checked and used only there, and a value referring to it on another target is left out. A secret is `{shape, dev, size}`; `public: true` makes one that's kept like a secret but may be written in the output (LiveKit's API key, a key's name); `kubernetes: {secret, key}` says which Secret holds it on a cluster with `infra.secrets: existing`, for workloads other than its owner. A harness's `pods` is how many StatefulSet replicas a cluster runs, each in the agent tables by pod name.
+A setting may name `targets: [compose]`: it's checked and used only there, and a value referring to it on another target is left out. A setting's `type` is `string` (the default), `number`, `boolean`, `enum` (with `values`), `list` (sent comma separated), `json` (a list or map in `t10.yaml`, or JSON text, sent as compact JSON, with `$` escaped on Compose) or `secret`. A secret is `{shape, dev, size}`; `public: true` makes one that's kept like a secret but may be written in the output (LiveKit's API key, a key's name); `kubernetes: {secret, key}` says which Secret holds it on a cluster with `infra.secrets: existing`, for workloads other than its owner. A harness's `pods` is how many StatefulSet replicas a cluster runs, each in the agent tables by pod name.
 
 ## Links
 

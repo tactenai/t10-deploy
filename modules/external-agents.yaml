@@ -20,8 +20,10 @@ provides:
     - name: t10-runner
       of: static
       actions: [work:read, work:write, work:send, memory:read, memory:act]
-      audiences: [t10-runner, t10-collab, ai-gateway-tools, t10-memory]
-      extra: {optional: true, tool_audience: ai-gateway-tools}
+      audiences: [t10-runner, t10-collab, ai-gateway-tools, ai-gateway-llm, t10-memory]
+      # A hosted runner's model calls go through Workbench to the model gateway
+      # with its firing's token alone: the gateway admits t10-runner's run tokens.
+      extra: {optional: true, tool_audience: ai-gateway-tools, model_audience: ai-gateway-llm}
   runtime_audiences:
     t10-automations: [t10-runner]
   # One generic external agent: a teammate built on it runs on any coding agent
@@ -43,3 +45,5 @@ links:
       # Runners call in at /runner/v1 and /runner/mcp, through the public workbench host.
       workbench:
         TOOLS_URL: "{tools}"
+        # Hosted runners' model calls, at /runner/llm, go on to the model gateway.
+        LLM_URL: "{url:ai-gateway-llm}"

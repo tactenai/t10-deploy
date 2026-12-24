@@ -4,6 +4,7 @@
 package plan
 
 import (
+	"encoding/json"
 	"fmt"
 	"sort"
 	"strconv"
@@ -270,6 +271,16 @@ func checkType(s catalog.Setting, v any) string {
 	case "list":
 		if _, ok := v.([]any); !ok {
 			return "want a list"
+		}
+	case "json":
+		switch x := v.(type) {
+		case []any, map[string]any:
+		case string:
+			if x != "" && !json.Valid([]byte(x)) {
+				return "want a list or map, or JSON text"
+			}
+		default:
+			return "want a list or map, or JSON text"
 		}
 	}
 	return ""
