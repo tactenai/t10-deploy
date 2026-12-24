@@ -20,7 +20,7 @@ Generated from `modules/` by `go run ./cmd/t10-deploy modules --doc`: don't edit
 | [`knowledge`](#knowledge) | Document upload and search for people and agents. | `core` | `gateway`, `control` |
 | [`memory`](#memory) | Person, team and company memory for assistants. | `core` | - |
 | [`automations`](#automations) | Scheduled and event-driven agent runs, and the firings that wake agent teammates. | `core` | `control` |
-| [`sandbox`](#sandbox) | A sandbox for each Ti conversation, where it writes files and runs code. | `core`, `ti` | `tools`, `control`, `automations` |
+| [`sandbox`](#sandbox) | A sandbox for each Ti conversation, where it writes files and runs code. | `core`, `ti` | `tools`, `console`, `control`, `automations` |
 | [`voice`](#voice) | LiveKit and the voice worker, for the Call button. | `core` | `control`, `gateway` |
 | [`console`](#console) | Tenants, users, agent pools and every model call, for platform administrators. | `core`, `control` | - |
 | [`external-agents`](#external-agents) | Coding agents outside t10, under t10-runner, as teammates that take tasks. | `core`, `tools`, `automations`, `control` | - |

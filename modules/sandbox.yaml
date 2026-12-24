@@ -119,6 +119,11 @@ links:
       # The gateway runs a test chat's calls to it in full: its workspace is a throwaway of its own.
       ai-gateway-tools:
         TOOL_SIM_FORWARD: workspace
+  - with: [console]
+    env:
+      # The console's Sandboxes pages read sites, sandboxes and environments here, as an audit reader.
+      t10-console:
+        SANDBOX_URL: "{url:t10-sandbox}"
   - with: [control]
     env:
       t10-sandbox:

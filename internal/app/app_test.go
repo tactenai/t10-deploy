@@ -471,6 +471,27 @@ func addOnPlan(t *testing.T, dir, mods string) *plan.Plan {
 	return p
 }
 
+// deploy/modules: "The console learns the sandbox's address".
+func TestConsoleLearnsTheSandbox(t *testing.T) {
+	sandbox := "  sandbox: {network: \"off\", acknowledge: docker-socket}\n"
+	_, w := render(t, mkPlan(t, modules("  console: on\n"+sandbox)))
+	if got := env(t, w, "t10-console")["SANDBOX_URL"]; got != "http://t10-sandbox:18260" {
+		t.Errorf("t10-console SANDBOX_URL %q", got)
+	}
+	if got := env(t, w, "t10-sandbox")["AUDIT_READERS"]; got != "t10-console" {
+		t.Errorf("t10-sandbox AUDIT_READERS %q", got)
+	}
+	// Either off, neither names the other.
+	_, w = render(t, mkPlan(t, modules("  console: on\n")))
+	if got, ok := env(t, w, "t10-console")["SANDBOX_URL"]; ok {
+		t.Errorf("t10-console has SANDBOX_URL %q with sandbox off", got)
+	}
+	_, w = render(t, mkPlan(t, modules(sandbox)))
+	if got := env(t, w, "t10-sandbox")["AUDIT_READERS"]; strings.Contains(got, "t10-console") {
+		t.Errorf("t10-sandbox AUDIT_READERS %q with console off", got)
+	}
+}
+
 // service-access: "A deployment without t10-ops" and "The add-on turned on".
 func TestReadersListsFollowTheModulesOn(t *testing.T) {
 	dir := opsAddOn(t)
