@@ -1161,3 +1161,79 @@ func TestSandboxRuntimeSites(t *testing.T) {
 		t.Fatalf("runtime sites by default: %q", got)
 	}
 }
+
+// Work items' environments (add-runtime-environments 7.1): classes given as a
+// list reach t10-sandbox as JSON, with a $ escaped for Compose; hosts as names;
+// collab and automations learn where t10-sandbox is, and it where they are.
+func TestSandboxEnvironments(t *testing.T) {
+	hash := strings.Repeat("cd", 32)
+	y := modules(`  sandbox:
+    acknowledge: docker-socket
+    site_keys: "host1:` + hash + `"
+    environment_hosts: host1
+    environment_wait: 45m
+    environment_classes:
+      - name: macos-xcode
+        system: macos
+        checks: [{command: xcodebuild -version, match: "^Xcode 16"}]
+      - {name: linux-build, system: linux, image: ghcr.io/example/build:1, cpu: 2, memory: 4GiB}
+  external-agents: on
+`)
+	_, w := render(t, mkPlan(t, y))
+	sb := env(t, w, "t10-sandbox")
+	want := `[{"checks":[{"command":"xcodebuild -version","match":"^Xcode 16"}],"name":"macos-xcode","system":"macos"},` +
+		`{"cpu":2,"image":"ghcr.io/example/build:1","memory":"4GiB","name":"linux-build","system":"linux"}]`
+	if sb["SANDBOX_ENV_CLASSES"] != want {
+		t.Fatalf("SANDBOX_ENV_CLASSES %s", sb["SANDBOX_ENV_CLASSES"])
+	}
+	if sb["SANDBOX_HOST_SITES"] != "host1" || sb["SANDBOX_ENV_WAIT"] != "45m" ||
+		sb["AUTOMATIONS_URL"] != "http://t10-automations:18030" || sb["COLLAB_URL"] != "http://t10-collab:8082" ||
+		sb["T10_PUBLIC_URL"] == "" {
+		t.Fatalf("t10-sandbox env: %v", sb)
+	}
+	if c := env(t, w, "t10-collab"); c["SANDBOX_URL"] != "http://t10-sandbox:18260" || c["ITEM_STATE_READERS"] != "t10-sandbox" {
+		t.Fatalf("t10-collab env: %v", c)
+	}
+	if a := env(t, w, "t10-automations"); a["SANDBOX_URL"] != "http://t10-sandbox:18260" {
+		t.Fatalf("t10-automations env: %v", a)
+	}
+	if c := env(t, w, "t10-agent-control"); c["AGENT_SECRETS_KEY"] == "" {
+		t.Fatalf("t10-agent-control has no AGENT_SECRETS_KEY: %v", c)
+	}
+	if wb := env(t, w, "workbench"); wb["LLM_URL"] != "http://ai-gateway-llm:18080" {
+		t.Fatalf("workbench LLM_URL %q", wb["LLM_URL"])
+	}
+	// A hosted runner's run token reaches the model gateway.
+	clients, err := w.ClientsYAML()
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, runner, _ := strings.Cut(string(clients), "- name: t10-runner\n")
+	runner, _, _ = strings.Cut(runner, "- name:")
+	if !strings.Contains(runner, "model_audience: ai-gateway-llm") || !regexp.MustCompile(`audiences: \[[^\]]*ai-gateway-llm`).MatchString(runner) {
+		t.Fatalf("t10-runner runtime:\n%s", runner)
+	}
+
+	// Without automations, no call routes to an environment, and none is set.
+	_, w = render(t, mkPlan(t, modules("  sandbox: {acknowledge: docker-socket}\n")))
+	sb = env(t, w, "t10-sandbox")
+	if sb["SANDBOX_ENV_CLASSES"] != "" || sb["SANDBOX_HOST_SITES"] != "" || sb["AUTOMATIONS_URL"] != "" {
+		t.Fatalf("environments by default: %v", sb)
+	}
+}
+
+// A $ in a class's check is escaped on Compose, and left as it is on a cluster.
+func TestSandboxEnvironmentClassesDollar(t *testing.T) {
+	y := modules("  sandbox:\n    acknowledge: docker-socket\n    environment_classes: [{name: m, system: macos, checks: [{command: sw_vers, match: \"15$\"}]}]\n")
+	res, _ := render(t, mkPlan(t, y))
+	if !strings.Contains(string(res.Compose), `15$$`) {
+		t.Fatalf("no escaped $ in compose.yml")
+	}
+}
+
+// Classes must be a list, a map or JSON text.
+func TestSandboxEnvironmentClassesType(t *testing.T) {
+	wantError(t, mkPlan(t, modules("  sandbox: {acknowledge: docker-socket, environment_classes: 3}\n")), "environment_classes")
+	wantError(t, mkPlan(t, modules("  sandbox: {acknowledge: docker-socket, environment_classes: \"[{\"}\n")), "environment_classes")
+	ok(t, mkPlan(t, modules("  sandbox: {acknowledge: docker-socket, environment_classes: '[{\"name\":\"a\",\"system\":\"linux\",\"image\":\"x\"}]'}\n")))
+}

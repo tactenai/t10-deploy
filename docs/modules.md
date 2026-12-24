@@ -20,7 +20,7 @@ Generated from `modules/` by `go run ./cmd/t10-deploy modules --doc`: don't edit
 | [`knowledge`](#knowledge) | Document upload and search for people and agents. | `core` | `gateway`, `control` |
 | [`memory`](#memory) | Person, team and company memory for assistants. | `core` | - |
 | [`automations`](#automations) | Scheduled and event-driven agent runs, and the firings that wake agent teammates. | `core` | `control` |
-| [`sandbox`](#sandbox) | A sandbox for each Ti conversation, where it writes files and runs code. | `core`, `ti` | `tools`, `control` |
+| [`sandbox`](#sandbox) | A sandbox for each Ti conversation, where it writes files and runs code. | `core`, `ti` | `tools`, `control`, `automations` |
 | [`voice`](#voice) | LiveKit and the voice worker, for the Call button. | `core` | `control`, `gateway` |
 | [`console`](#console) | Tenants, users, agent pools and every model call, for platform administrators. | `core`, `control` | - |
 | [`external-agents`](#external-agents) | Coding agents outside t10, under t10-runner, as teammates that take tasks. | `core`, `tools`, `automations`, `control` | - |
@@ -128,6 +128,7 @@ A sandbox for each Ti conversation, where it writes files and runs code.
 Runs `sandbox-runtime`, `t10-sandbox`, `t10-sandbox-egress`. Needs `core`, `ti`.
 
 - Workspaces stay offline without control, which holds each agent's network setting.
+- Without automations no agent's call runs in a work item's environment.
 - Sandboxes aren't Compose's own containers, so down leaves running ones - docker rm -f $(docker ps -q --filter label=t10.sandbox/managed=true)
 
 On Compose, t10-sandbox mounts this host's Docker socket, which is root on the host: set `acknowledge: docker-socket` to run it. In production it also needs `allow_in_production: true`.
@@ -141,6 +142,13 @@ On Compose, t10-sandbox mounts this host's Docker socket, which is root on the h
 | `site_keys` | string | `` | Remote sites that may connect, as name:sha256-hex of each site's key, comma separated. Empty, there are none and nothing listens on t10-sandbox's sites port, 18261. A site runs sandboxes and keeps their files elsewhere, with t10-sandbox's compose.site.yml; expose 18261 to it (the Service's sites port on a cluster; a Compose override here). |
 | `tenant_sites` | string | `` | Tenants whose new workspaces go to a remote site, as tenant=site, comma separated. Existing workspaces stay where they are. |
 | `runtime_sites` | string | `` | Runtime sites, which only run sandboxes, as names, comma separated, in order: every start is offered to each that is connected, and the site decides whether it has room (its own SANDBOX_SITE_MEMORY, SANDBOX_SITE_MAX_SANDBOXES and SANDBOX_SITE_PROFILES, set where it runs); otherwise it runs here. The files stay here. Each name needs a site_keys entry and can't be in tenant_sites. Replaces browser_sites and shell_sites. |
+| `environment_classes` | json | `` | Kinds of environment a workflow stage may name, which work items get on environment hosts: a list of maps with name, system (macos or linux) and, for linux, image, and optionally cpu, memory, disk and browser; a macos class has checks, each a command and a regular expression its output must match, instead of an image. Empty, there are none, and a stage that names a class waits for one. Given as a list, it goes to SANDBOX_ENV_CLASSES as JSON. |
+| `environment_hosts` | string | `` | Environment hosts, as names, comma separated: sites that run work items' environments (a Mac with t10-sandbox's macOS host, or a Linux machine with compose.site.yml and SANDBOX_SITE_HOST=true). Each needs a site_keys entry, and can't be in runtime_sites or tenant_sites. |
+| `tenant_environments` | string | `` | How many environments one organization may have at once, waiting ones included; empty, 5. |
+| `environment_wait` | string | `` | How long an environment may wait for room on a host before its stage stalls, such as 30m; empty, 30 minutes. |
+| `environment_idle` | string | `` | How long an environment sits unused before its programs stop (its files stay), such as 30m; empty, 30 minutes. |
+| `environment_lifetime` | string | `` | The longest an environment lives, whatever its item, such as 168h; empty, 7 days. |
+| `host_grace` | string | `` | How long a host may be away before its environments count as lost, such as 10m; empty, 10 minutes. |
 | `tenant_browsers` | string | `` | How many workspaces of one organization may have the web browser open at once (agents with 网页浏览 on); empty, 5. A browsing workspace used 200-530 MiB at its peak on the local cluster, under a 2 GiB limit. |
 | `browser_memory_bytes` | string | `` | The memory limit of a workspace whose agent may browse, in bytes; empty, 2 GiB (2147483648). |
 | `browser_pids` | string | `` | The process limit of a workspace whose agent may browse; empty, 1024. |
