@@ -7,6 +7,7 @@ package wire
 import (
 	"crypto/sha256"
 	"encoding/hex"
+	"encoding/json"
 	"fmt"
 	"regexp"
 	"sort"
@@ -363,6 +364,22 @@ func (w *Wire) setting(m *catalog.Module, arg string) (Value, error) {
 	v, ok := w.P.Settings[id][name]
 	if !ok {
 		return Value{}, nil
+	}
+	if s.Type == "json" {
+		if _, isText := v.(string); !isText {
+			// A list or map in t10.yaml goes to the service as compact JSON. On
+			// Compose a $ in it, such as a check's regular expression, is
+			// escaped, so Compose doesn't take it for a variable.
+			b, err := json.Marshal(v)
+			if err != nil {
+				return Value{}, fmt.Errorf("%s.%s: %w", id, name, err)
+			}
+			text := string(b)
+			if w.Target == "compose" {
+				text = strings.ReplaceAll(text, "$", "$$")
+			}
+			return Value{Text: text}, nil
+		}
 	}
 	text := fmt.Sprint(v)
 	if l, ok := v.([]any); ok {
