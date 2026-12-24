@@ -119,6 +119,7 @@ Scheduled and event-driven agent runs, and the firings that wake agent teammates
 
 Runs `t10-automations`. Needs `core`.
 
+- A work group's trigger starts a task from another module's event only with automations on, whose feed of those events collab reads.
 - Automations can't read teammates or decided approvals without control.
 
 ## sandbox

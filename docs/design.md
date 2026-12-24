@@ -122,7 +122,7 @@ From the services' config loading, not only from today's Compose files:
 | `ti` | agent-ti, t10-agents | gateway | each MCP module that's on; control for tenant config; teammates need automations, noted |
 | `knowledge` | t10-knowledge | core | ti, tools, control |
 | `memory` | t10-memory | core | collab's `GROUP_READERS`; ti, tools |
-| `automations` | t10-automations | core | collab (`AUTOMATIONS_URL`, `RUN_RESULTS`); `AGENT_URL` is ai-gateway-agent with gateway on, agent-pi without; control |
+| `automations` | t10-automations | core | collab (`AUTOMATIONS_URL`, `RUN_RESULTS`, and `EVENTS_FEED_URL` with `EVENT_READERS` for the feed of module events collab reads); `AGENT_URL` is ai-gateway-agent with gateway on, agent-pi without; control |
 | `sandbox` | t10-sandbox, egress, runtime (Compose) | ti | control for the network ceiling |
 | `voice` | livekit-server (when internal), t10-livekit-agent | core | `AGENT_URL` is ai-gateway-agent with gateway on, which places calls on a pool that takes them, agent-pi without; gateway for speech (`SPEECH_URL`), as the demo and cluster do |
 | `console` | t10-console | control | – |

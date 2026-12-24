@@ -51,6 +51,8 @@ provides:
           - collab:work_start
           - collab:work_move
           - collab:work_resume
+          - collab:work_report
+          - collab:work_signals
       open: true
 
 links:

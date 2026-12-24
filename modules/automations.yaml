@@ -27,6 +27,10 @@ links:
       # Collab tells automations about its events, and hears how each firing ended.
       t10-collab:
         AUTOMATIONS_URL: "{url:t10-automations}"
+        # Collab reads the events other modules post here, so a work group's
+        # trigger can start a task from one (t10-collab's docs/signals.md).
+        EVENTS_FEED_URL: "{url:t10-automations}/internal/v1/events"
+    note: A work group's trigger starts a task from another module's event only with automations on, whose feed of those events collab reads.
   - with: [control]
     env:
       t10-automations:
@@ -50,6 +54,8 @@ services:
       RUN_RESULTS: "collab={url:t10-collab}"
       # The modules whose service tokens may post events, each about its own items.
       EVENT_SOURCES: "{list:event_sources}"
+      # The services whose service tokens may read the feed of accepted events.
+      EVENT_READERS: t10-collab
       AUDIT_READERS: "{list:audit_readers}"
     compose:
       restart: unless-stopped

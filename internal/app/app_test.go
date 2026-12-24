@@ -380,6 +380,18 @@ func TestAutomationsAndCollab(t *testing.T) {
 	if env(t, w, "t10-automations")["RUN_RESULTS"] != "collab=http://t10-collab:8082" {
 		t.Fatal("RUN_RESULTS")
 	}
+	// Collab reads automations' feed of module events, and automations lets it.
+	if got := env(t, w, "t10-collab")["EVENTS_FEED_URL"]; got != "http://t10-automations:18030/internal/v1/events" {
+		t.Fatalf("collab's EVENTS_FEED_URL: %q", got)
+	}
+	if got := env(t, w, "t10-automations")["EVENT_READERS"]; got != "t10-collab" {
+		t.Fatalf("EVENT_READERS: %q", got)
+	}
+	// Without automations collab has no feed to read, so it offers no event triggers.
+	_, off := render(t, mkPlan(t, ""))
+	if got, ok := env(t, off, "t10-collab")["EVENTS_FEED_URL"]; ok {
+		t.Fatalf("EVENTS_FEED_URL without automations: %q", got)
+	}
 	if env(t, w, "t10-automations")["AGENT_URL"] != "http://agent-pi:9800/agent" {
 		t.Fatalf("AGENT_URL without the gateway: %s", env(t, w, "t10-automations")["AGENT_URL"])
 	}
