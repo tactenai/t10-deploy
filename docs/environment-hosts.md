@@ -57,10 +57,10 @@ What goes on a host comes from the commits the deployment's release pins: t10-sa
 | --- | --- |
 | `t10-sandbox`, the macOS site binary (`darwin-arm64` or `darwin-amd64`) | t10-sandbox, `make site-darwin OUT=<dir>` |
 | `t10-runner`, the macOS build, at `/usr/local/libexec/t10/t10-runner` | t10-runner's release assets |
-| `ai.tacten.t10-sandbox-host.plist`, the launchd daemon | t10-sandbox, `deploy/macos/` |
+| `ai.tacten.t10-sandbox-host.plist`, the launchd daemon, which runs the binary itself with `-env /etc/t10-sandbox/host.env` | t10-sandbox, `deploy/macos/` |
 | `install-host.sh`, which installs the above as root, writes `/etc/t10-sandbox/host.env` and the key, and adds the packet filter anchor | t10-sandbox, `deploy/macos/` |
 
-Install it with the key on stdin: `sudo ./install-host.sh -binary <dir>/darwin-arm64/t10-sandbox -name mac1 -url wss://<sites host>/v1/sites/connect -runner /usr/local/libexec/t10/t10-runner < host.key`. Before that, install Xcode and the command line tools, set the Mac never to sleep, and keep an admin logged in at the console. Run it again after an update, and after a macOS update replaces `/etc/pf.conf`.
+Install it with the key on stdin: `sudo ./install-host.sh -binary <dir>/darwin-arm64/t10-sandbox -name mac1 -url wss://<sites host>/v1/sites/connect -runner /usr/local/libexec/t10/t10-runner < host.key`. Before that, install Xcode and the command line tools, set the Mac never to sleep, and keep an admin logged in at the console. Run it again after an update, and after a macOS update replaces `/etc/pf.conf`. Then, at the Mac, give `/usr/local/libexec/t10/t10-sandbox` Full Disk Access (System Settings, Privacy & Security, Full Disk Access): macOS lets only such a process delete a user, so until it has it the host offers no class and says why in `/v1/sites`. Give it again if an update brings the warning back.
 
 **A Linux machine with Docker** runs t10-sandbox's `compose.site.yml` with `SANDBOX_SITE_HOST=true`, its name, the sites URL and its key:
 
