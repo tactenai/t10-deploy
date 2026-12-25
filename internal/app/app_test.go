@@ -679,6 +679,37 @@ func TestToolsGateway(t *testing.T) {
 	}
 }
 
+// A first install's catalog: tenants may bind checks to Ti, and a teammate's empty tool list still lets the harness
+// read its memory.
+func TestTiCatalogEntry(t *testing.T) {
+	_, w := render(t, mkPlan(t, modules("  control: on\n  tools: on\n  memory: on\n  automations: on\n  ti: on\n")))
+	routes, err := w.RoutesJSON()
+	if err != nil {
+		t.Fatal(err)
+	}
+	var r struct {
+		Pools map[string]struct {
+			Capabilities []string `json:"capabilities"`
+		} `json:"pools"`
+		Agents map[string]struct {
+			TenantAgents struct {
+				Hooks             []string `json:"hooks"`
+				TeammateKeepTools []string `json:"teammate_keep_tools"`
+			} `json:"tenant_agents"`
+		} `json:"agents"`
+	}
+	if err := json.Unmarshal(routes, &r); err != nil {
+		t.Fatal(err)
+	}
+	entry := r.Agents["ti"].TenantAgents
+	if !slices.Contains(r.Pools["ti"].Capabilities, "tenant_hooks") || !slices.Equal(entry.Hooks, []string{"before_tool_call", "before_prompt"}) {
+		t.Errorf("no tenant hooks on Ti:\n%s", routes)
+	}
+	if !slices.Contains(entry.TeammateKeepTools, "memory:memory_context") {
+		t.Errorf("teammates run without memory:\n%s", routes)
+	}
+}
+
 func TestLightCallsProviderDirectly(t *testing.T) {
 	_, w := render(t, mkPlan(t, ""))
 	e := env(t, w, "agent-pi")
