@@ -29,7 +29,7 @@ provides:
       state: active
       harness: ti
       audience: agent-ti
-      capabilities: [durable_runs, steer, interrupt, voice, retry, background_tasks, tenant_config, tenant_hooks]
+      capabilities: [durable_runs, steer, interrupt, voice, retry, background_tasks, tenant_config]
       tools_via_gateway: true
     entry:
       title: Ti Assistant
@@ -37,8 +37,6 @@ provides:
       tenant_agents:
         customize: true
         models: [chat]
-        # Where a tenant may bind its own checks (t10-agent-control's docs/tenant-hooks.md).
-        hooks: [before_tool_call, before_prompt]
         teammates: true
         teammate_keep_tools:
           - collab:work_brief
@@ -58,6 +56,14 @@ provides:
           # The harness reads a teammate's memory with it; no model calls it.
           - memory:memory_context
       open: true
+    # Where a tenant may bind its own checks (t10-agent-control's docs/tenant-hooks.md).
+    # Ti asks them through the tool gateway, so it only claims them with one.
+    with_tools:
+      pool:
+        capabilities: [durable_runs, steer, interrupt, voice, retry, background_tasks, tenant_config, tenant_hooks]
+      entry:
+        tenant_agents:
+          hooks: [before_tool_call, before_prompt]
 
 links:
   - with: [control]

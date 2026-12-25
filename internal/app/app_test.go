@@ -708,6 +708,12 @@ func TestTiCatalogEntry(t *testing.T) {
 	if !slices.Contains(entry.TeammateKeepTools, "memory:memory_context") {
 		t.Errorf("teammates run without memory:\n%s", routes)
 	}
+
+	// Without a tool gateway Ti can't ask a check, so nothing offers one.
+	_, w = render(t, mkPlan(t, modules("  gateway: on\n  control: on\n  ti: on\n")))
+	if routes, err = w.RoutesJSON(); err != nil || strings.Contains(string(routes), "hooks") || !strings.Contains(string(routes), "memory_context") {
+		t.Errorf("%v\n%s", err, routes)
+	}
 }
 
 func TestLightCallsProviderDirectly(t *testing.T) {
