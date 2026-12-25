@@ -47,3 +47,8 @@ links:
         TOOLS_URL: "{tools}"
         # Hosted runners' model calls, at /runner/llm, go on to the model gateway.
         LLM_URL: "{url:ai-gateway-llm}"
+  - with: [console]
+    env:
+      # The console's External agents page reads every agent and its runners here, as an audit reader.
+      t10-console:
+        AUTOMATIONS_URL: "{url:t10-automations}"

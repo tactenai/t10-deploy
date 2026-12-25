@@ -23,7 +23,7 @@ Generated from `modules/` by `go run ./cmd/t10-deploy modules --doc`: don't edit
 | [`sandbox`](#sandbox) | A sandbox for each Ti conversation, where it writes files and runs code. | `core`, `ti` | `tools`, `console`, `control`, `automations` |
 | [`voice`](#voice) | LiveKit and the voice worker, for the Call button. | `core` | `control`, `gateway` |
 | [`console`](#console) | Tenants, users, agent pools and every model call, for platform administrators. | `core`, `control` | - |
-| [`external-agents`](#external-agents) | Coding agents outside t10, under t10-runner, as teammates that take tasks. | `core`, `tools`, `automations`, `control` | - |
+| [`external-agents`](#external-agents) | Coding agents outside t10, under t10-runner, as teammates that take tasks. | `core`, `tools`, `automations`, `control` | `console` |
 
 ## core
 

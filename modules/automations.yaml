@@ -56,7 +56,8 @@ services:
       EVENT_SOURCES: "{list:event_sources}"
       # The services whose service tokens may read the feed of accepted events.
       EVENT_READERS: t10-collab
-      AUDIT_READERS: "{list:audit_readers}"
+      # The run records' readers: operators' tools and the console.
+      AUDIT_READERS: "{list:audit_readers+audit_content_readers}"
     compose:
       restart: unless-stopped
       environment:

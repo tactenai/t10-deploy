@@ -471,6 +471,28 @@ func addOnPlan(t *testing.T, dir, mods string) *plan.Plan {
 	return p
 }
 
+// deploy/modules: the console learns t10-automations' address with external
+// agents on, and is one of its audit readers.
+func TestConsoleLearnsExternalAgents(t *testing.T) {
+	_, w := render(t, mkPlan(t, modules("  console: on\n  external-agents: on\n")))
+	if got := env(t, w, "t10-console")["AUTOMATIONS_URL"]; got != "http://t10-automations:18030" {
+		t.Errorf("t10-console AUTOMATIONS_URL %q", got)
+	}
+	if got := env(t, w, "t10-automations")["AUDIT_READERS"]; got != "t10-console" {
+		t.Errorf("t10-automations AUDIT_READERS %q", got)
+	}
+	// Without external agents the console has nothing to show; without the
+	// console, t10-automations doesn't admit it.
+	_, w = render(t, mkPlan(t, modules("  console: on\n  automations: on\n")))
+	if got, ok := env(t, w, "t10-console")["AUTOMATIONS_URL"]; ok {
+		t.Errorf("t10-console has AUTOMATIONS_URL %q with external agents off", got)
+	}
+	_, w = render(t, mkPlan(t, modules("  external-agents: on\n")))
+	if got := env(t, w, "t10-automations")["AUDIT_READERS"]; strings.Contains(got, "t10-console") {
+		t.Errorf("t10-automations AUDIT_READERS %q with console off", got)
+	}
+}
+
 // deploy/modules: "The console learns the sandbox's address".
 func TestConsoleLearnsTheSandbox(t *testing.T) {
 	sandbox := "  sandbox: {network: \"off\", acknowledge: docker-socket}\n"
