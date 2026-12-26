@@ -108,6 +108,8 @@ provides:
       audience: t10-sandbox
       actions: [workspace:use]
       via_tools: path
+  lists:
+    agent_account_actions: [workspace:use]
 
 links:
   - env:

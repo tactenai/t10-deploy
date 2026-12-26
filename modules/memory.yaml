@@ -25,6 +25,8 @@ provides:
       via_tools: modules
       module: true
   permissions: [files/permissions/memory.yaml]
+  lists:
+    agent_account_actions: [memory:read, memory:act]
 
 links:
   - env:

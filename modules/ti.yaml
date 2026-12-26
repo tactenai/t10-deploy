@@ -14,6 +14,9 @@ accounts:
   - {seed_env: AGENT_TI_SECRET, secret: agent_ti}
 
 provides:
+  # A teammate works on its tasks itself, with nobody to confirm a draft.
+  lists:
+    agent_account_actions: [work:write, work:send]
   harness:
     agent: ti
     instance: agent-ti-0

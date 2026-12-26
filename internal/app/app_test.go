@@ -397,6 +397,42 @@ func TestAutomationsAndCollab(t *testing.T) {
 	}
 }
 
+// auth-server refuses a consent naming any action or audience clients.yaml
+// doesn't allow t10-automations, so what the service asks for stays within what
+// its runtime has, whichever modules are on.
+func TestAutomationsConsentsAreAllowed(t *testing.T) {
+	for _, on := range []string{
+		"",
+		"  gateway: on\n  control: on\n  ti: on\n  knowledge: on\n  voice: on\n  console: on\n",
+		"  gateway: on\n  control: on\n  ti: on\n  memory: on\n",
+		"  tools: on\n  control: on\n  ti: on\n  memory: on\n  external-agents: on\n",
+		"  gateway: on\n  control: on\n  ti: on\n  memory: on\n  sandbox: {acknowledge: docker-socket}\n",
+	} {
+		_, w := render(t, mkPlan(t, modules("  automations: on\n"+on)))
+		actions, audiences, err := w.RuntimeGrant("t10-automations")
+		if err != nil {
+			t.Fatal(err)
+		}
+		e := env(t, w, "t10-automations")
+		within := func(name string, allowed []string) {
+			t.Helper()
+			if e[name] == "" {
+				t.Fatalf("%s is unset, so the service's own default applies, with %q", name, on)
+			}
+			for _, one := range strings.Split(e[name], ",") {
+				if !slices.Contains(allowed, one) {
+					t.Errorf("%s asks for %s, which clients.yaml doesn't allow, with %q", name, one, on)
+				}
+			}
+		}
+		within("AUTOMATION_AUDIENCES", audiences)
+		within("AGENT_ACCOUNT_ACTIONS", actions)
+		if got := strings.Contains(e["AGENT_ACCOUNT_ACTIONS"], "workspace:use"); got != strings.Contains(on, "sandbox") {
+			t.Errorf("workspace:use %v with %q", got, on)
+		}
+	}
+}
+
 // Collab derives each code host hook's secret from CODE_HOOK_KEY: a fixed dev
 // value locally, a generated one in production.
 func TestCollabCodeHookKey(t *testing.T) {

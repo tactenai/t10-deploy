@@ -72,6 +72,10 @@ provides:
   lists:
     event_sources: ["t10-collab=collab:work"]
     audit_readers: []
+    # What a tenant's consent for an agent teammate covers (t10-automations'
+    # AGENT_ACCOUNT_ACTIONS). auth-server refuses a consent that names an action
+    # clients.yaml doesn't allow, so each module adds its own.
+    agent_account_actions: [agent:use, work:read]
   mcp:
     - server: collab
       service: t10-collab

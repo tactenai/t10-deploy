@@ -50,6 +50,11 @@ services:
       AUTH_CLIENT_SECRET: "{secret:t10_automations}"
       # The router when the gateway is on, the default harness without it.
       AGENT_URL: "{router}/agent"
+      # What a consent asks for, a person's or an agent teammate's: no more than
+      # this deployment's clients.yaml allows, or auth-server refuses it whole.
+      # The service's own defaults name the tool gateway and workspaces.
+      AUTOMATION_AUDIENCES: "{list:runtime_audiences:t10-automations}"
+      AGENT_ACCOUNT_ACTIONS: "{list:agent_account_actions}"
       # How each firing about a collab item ended goes back to collab.
       RUN_RESULTS: "collab={url:t10-collab}"
       # The modules whose service tokens may post events, each about its own items.

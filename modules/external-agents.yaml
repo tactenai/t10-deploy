@@ -40,8 +40,6 @@ links:
   - env:
       t10-automations:
         RUNNER_CLIENT_SECRET: "{secret:t10_runner}"
-        # The audiences its runtime has in clients.yaml, t10-runner among them.
-        AUTOMATION_AUDIENCES: "{list:runtime_audiences:t10-automations}"
       # Runners call in at /runner/v1 and /runner/mcp, through the public workbench host.
       workbench:
         TOOLS_URL: "{tools}"
