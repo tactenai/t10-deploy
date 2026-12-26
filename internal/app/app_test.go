@@ -702,7 +702,7 @@ func TestTiCatalogEntry(t *testing.T) {
 		t.Fatal(err)
 	}
 	entry := r.Agents["ti"].TenantAgents
-	if !slices.Contains(r.Pools["ti"].Capabilities, "tenant_hooks") || !slices.Equal(entry.Hooks, []string{"before_tool_call", "before_prompt"}) {
+	if !slices.Contains(r.Pools["ti"].Capabilities, "tenant_answer_hooks") || !slices.Equal(entry.Hooks, []string{"before_tool_call", "before_prompt", "on_final_answer"}) {
 		t.Errorf("no tenant hooks on Ti:\n%s", routes)
 	}
 	if !slices.Contains(entry.TeammateKeepTools, "memory:memory_context") {

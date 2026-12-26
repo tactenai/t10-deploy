@@ -60,10 +60,10 @@ provides:
     # Ti asks them through the tool gateway, so it only claims them with one.
     with_tools:
       pool:
-        capabilities: [durable_runs, steer, interrupt, voice, retry, background_tasks, tenant_config, tenant_hooks]
+        capabilities: [durable_runs, steer, interrupt, voice, retry, background_tasks, tenant_config, tenant_hooks, tenant_answer_hooks]
       entry:
         tenant_agents:
-          hooks: [before_tool_call, before_prompt]
+          hooks: [before_tool_call, before_prompt, on_final_answer]
 
 links:
   - with: [control]
