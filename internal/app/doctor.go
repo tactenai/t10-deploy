@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"net"
+	"net/url"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -99,6 +100,7 @@ func Doctor(w io.Writer, o Options, pr Probes) error {
 
 	switch c.Target {
 	case "compose":
+		fs = append(fs, modelChecks(p)...)
 		out, err := pr.run("docker", "version", "--format", "{{.Server.Version}}")
 		if err != nil {
 			add("docker", false, firstLine(out, err), "start Docker (Docker Desktop, or the docker service) and run this again")
@@ -159,6 +161,34 @@ func report(w io.Writer, fs []Finding) error {
 	}
 	fmt.Fprintln(w, "\nAll checks passed.")
 	return nil
+}
+
+// modelChecks validates the effective core settings used by Compose. The
+// gateway, when enabled, also uses these settings for its provider. Never put
+// the resolved credentials (or a URL that might contain them) in a finding.
+func modelChecks(p *plan.Plan) []Finding {
+	var out []Finding
+	if setting, ok := p.Setting("core", "model_api_key"); ok {
+		value, missing := p.Config.Expand(setting)
+		key := strings.TrimSpace(value)
+		if len(missing) > 0 || key == "" || key == "your-provider-key" {
+			out = append(out, Finding{"model_api_key", false, "model API key is empty or still the example placeholder",
+				"set LLM_API_KEY (or the variable referenced by modules.core.model_api_key) in .env or the environment"})
+		} else {
+			out = append(out, Finding{"model_api_key", true, "configured (not verified with the provider)", ""})
+		}
+	}
+	if setting, ok := p.Setting("core", "model_base_url"); ok {
+		value, _ := p.Config.Expand(setting)
+		if u, err := url.Parse(strings.TrimSpace(value)); err == nil {
+			host := strings.TrimSuffix(u.Hostname(), ".")
+			if strings.EqualFold(host, "localhost") || net.ParseIP(host).IsLoopback() {
+				out = append(out, Finding{"model_base_url", false, "the model endpoint uses a container's loopback address",
+					"use host.docker.internal instead for a model running on the host, or a reachable service name"})
+			}
+		}
+	}
+	return out
 }
 
 // portChecks renders into a temporary folder and tries every published port.

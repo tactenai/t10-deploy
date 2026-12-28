@@ -19,7 +19,7 @@ Every command reads `t10.yaml` in the current folder; `-f FILE` names another.
 | Command | Does | Changes |
 | --- | --- | --- |
 | `init [--profile light\|standard\|full] [--target compose\|kubernetes] [--also a,b] [--yes]` | Asks which profile, target and extra modules, then writes a commented `t10.yaml` with the newest release this tool knows. `--yes` asks nothing. Refuses to overwrite a file. | Writes `t10.yaml` |
-| `doctor` | Checks Docker (or kubectl and the cluster), the Compose version, that each published port is free, that each `${NAME}` the config uses is set, that the release is available, and disk space. Each failure says what to do. Exit 1 if any fails. | Nothing (it renders into a temporary folder to learn the ports) |
+| `doctor` | Checks Docker (or kubectl and the cluster), the Compose version, that each published port is free, that each `${NAME}` the config uses is set, the Compose model key and loopback endpoint, that the release is available, and disk space. Each failure says what to do. Exit 1 if any fails. | Nothing (it renders into a temporary folder to learn the ports) |
 | `plan` | Checks the config and shows what would run and why. | Nothing |
 | `render [--out DIR] [--file NAME]` | Checks, then writes the deployment under `.t10/`. | Writes the output; production secrets in the state directory |
 | `up` | Renders, then runs `docker compose up -d --wait` or `kubectl apply` on this machine. | As render, and starts it |
@@ -32,6 +32,8 @@ Every command reads `t10.yaml` in the current folder; `-f FILE` names another.
 | `version` | Prints the tool's version. | Nothing |
 
 `down`, `status` and `logs` read only the config and find the rendered output where `render` put it (`--out` and `--file` say where, if you used them); they work with the network down.
+
+For Compose, `doctor` fails if the configured model API key is missing, blank or still the example placeholder. It never prints the key and does not verify credentials with the provider. If the model endpoint uses a loopback address (`localhost`, `127.0.0.1` or `::1`), use `host.docker.internal` for a model running on the Docker host, or a reachable service name instead. These checks use the core model settings after expanding their environment references (including a custom variable or `.env`), whether the gateway is enabled or not.
 
 ## Editor completion
 
